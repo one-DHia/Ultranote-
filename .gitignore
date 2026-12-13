@@ -19,8 +19,12 @@ coverage/
 # Database backups & local dumps (Algerian data sovereignty - never commit!)
 backups/
 *.sql
+!prisma/migrations/**/*.sql
 *.sql.gz
 *.dump
+
+# TypeScript build cache
+*.tsbuildinfo
 
 # Logs
 *.log

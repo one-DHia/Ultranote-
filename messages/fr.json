@@ -1,0 +1,74 @@
+{
+  "app": {
+    "name": "Ultranote",
+    "tagline": "Plateforme scolaire algérienne souveraine",
+    "schoolYearLabel": "Année scolaire"
+  },
+  "roles": {
+    "STUDENT": "Espace Élève",
+    "PARENT": "Espace Parent",
+    "TEACHER": "Espace Professeur",
+    "ADMIN": "Administration",
+    "DIRECTION": "Direction",
+    "VIE_SCOLAIRE": "Vie Scolaire"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "grades": "Notes & Moyennes",
+    "timetable": "Emploi du temps",
+    "homework": "Devoirs",
+    "absences": "Absences",
+    "attendance": "Assiduité",
+    "mail": "Messagerie",
+    "accounts": "Comptes",
+    "classes": "Classes & Matières",
+    "terms": "Trimestres",
+    "records": "Dossiers Élèves",
+    "moreModules": "Autres modules",
+    "primaryMobileNav": "Navigation mobile principale",
+    "sidebarNav": "Navigation du portail"
+  },
+  "trimesters": {
+    "selectorLabel": "Sélecteur de trimestre",
+    "T1": "T1",
+    "T2": "T2",
+    "T3": "T3",
+    "OPEN": "Ouvert",
+    "LOCKED": "Verrouillé",
+    "CLOSED": "Clôturé"
+  },
+  "language": {
+    "switcherLabel": "Sélecteur de langue",
+    "fr": "FR",
+    "ar": "AR",
+    "en": "EN"
+  },
+  "common": {
+    "notifications": "Notifications",
+    "noNotifications": "Aucune notification récente",
+    "unreadMail": "Messages non lus",
+    "childSelector": "Élève sélectionné",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "profileMenu": "Profil utilisateur",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "loading": "Chargement...",
+    "empty": "Aucune donnée disponible",
+    "signOut": "Se déconnecter",
+    "changePassword": "Changer le mot de passe"
+  },
+  "notifications": {
+    "termClosed": "Le trimestre {term} est clôturé",
+    "termOpened": "Le trimestre {term} est désormais ouvert",
+    "resultsPublished": "Les résultats du trimestre {term} sont disponibles",
+    "classTransferred": "Changement de classe vers {toClassName}",
+    "absenceJustified": "Votre absence a été justifiée par la Vie Scolaire"
+  },
+  "placeholders": {
+    "welcomeTitle": "Bienvenue sur Ultranote",
+    "welcomeDescription": "Socle technique initialisé avec prise en charge trilingue FR / AR (RTL) / EN et infrastructure souveraine.",
+    "portalReady": "Portail prêt"
+  }
+}
