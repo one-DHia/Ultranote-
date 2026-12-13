@@ -595,5 +595,80 @@
     "openAttendanceLink": "Manage attendance",
     "noPendingAbsences": "No pending absences or lateness.",
     "quickPortalLinksTitle": "Admin Quick Links"
+  },
+  "landing": {
+    "nav": {
+      "tagline": "School Management · Algeria",
+      "portals": "4 Portals",
+      "features": "Features",
+      "sovereignty": "Law 18-07",
+      "signIn": "Sign In",
+      "tryDemo": "Demo"
+    },
+    "hero": {
+      "badge": "Built for Algerian private & public schools · Law 18-07",
+      "title": "Modern school management, built for Algeria.",
+      "subtitle": "Grades, weighted averages, Sunday–Thursday timetables, homework, attendance, and internal mail — in French, Arabic (RTL), and English on mobile and desktop.",
+      "ctaDemo": "Try 1-Click Live Demo",
+      "ctaLogin": "School Sign In"
+    },
+    "stats": {
+      "portals": "Dedicated portals",
+      "languages": "Trilingual & native RTL",
+      "trimesters": "Sequential trimesters",
+      "sovereign": "Self-hosted in Algeria"
+    },
+    "preview": {
+      "termOpen": "T1 · Open",
+      "generalAverage": "T1 General Average",
+      "excellent": "Honor Roll",
+      "math": "Mathematics",
+      "physics": "Physics",
+      "coeff": "Coeff.",
+      "weekDays": "Sunday – Thursday",
+      "liveDemo": "Interactive Demo"
+    },
+    "portals": {
+      "eyebrow": "Tailored for every role",
+      "title": "4 connected portals in real time",
+      "subtitle": "Every member of the school sees exactly what they need, from any smartphone or desktop computer.",
+      "studentTag": "Student",
+      "studentTitle": "Student Portal",
+      "studentDesc": "View subject grades, weighted averages, weekly Sun–Thu timetable, upcoming homework, and absence history.",
+      "parentTag": "Multi-child",
+      "parentTitle": "Parent Portal",
+      "parentDesc": "Track all children in one place: live grades, lateness, justified absences, and direct messaging to Student Affairs.",
+      "teacherTag": "Teaching",
+      "teacherTitle": "Teacher Portal",
+      "teacherDesc": "Fast inline grade entry with custom evaluation coefficients, slot roll-call, homework publishing, and class broadcasts.",
+      "adminTag": "Direction & Student Affairs",
+      "adminTitle": "Administration Portal",
+      "adminDesc": "@ultranote.com accounts, CSV bulk import, classes & subjects, conflict-free timetables, mid-year transfers, and trimester locking.",
+      "tryPortal": "Explore this portal"
+    },
+    "features": {
+      "eyebrow": "Designed for Algerian schools",
+      "title": "Everything you need, zero clutter",
+      "subtitle": "Engineered around real middle school, high school, and private school workflows in Algeria.",
+      "calendarTitle": "Sunday–Thursday Week & T1 → T3 Locking",
+      "calendarDesc": "Algerian school-week timetables with strict sequential trimester progression controlled by school leadership.",
+      "rtlTitle": "Trilingual FR / AR / EN & Strict RTL",
+      "rtlDesc": "Instant right-to-left Arabic switching with Cairo typography and logical CSS layout across every component.",
+      "sovereigntyTitle": "Full Data Sovereignty (Law 18-07)",
+      "sovereigntyDesc": "100% self-hostable in Algeria with PostgreSQL, Docker, and automated daily backups — zero foreign cloud lock-in.",
+      "integrityTitle": "Strict Grade Integrity",
+      "integrityDesc": "Only assigned teachers can enter or edit grades. Missed evaluations remain recoverable until trimester close, then count as 0/20.",
+      "messagingTitle": "Controlled Internal Mail & Student Affairs",
+      "messagingDesc": "Text-only @ultranote.com messaging with no student-to-student chat and Student Affairs-only absence justifications.",
+      "mobileTitle": "Fast on Mobile & Desktop",
+      "mobileDesc": "No app store install required: instant smartphone access on 4G for parents and students, full desktop power for staff."
+    },
+    "cta": {
+      "badge": "Pilot Schools Program",
+      "title": "Ready to modernize your school?",
+      "subtitle": "Explore all 4 portals right now in one click — no password or registration needed — straight from your phone.",
+      "demoButton": "Open Demo Mode",
+      "loginButton": "Sign In"
+    }
   }
 }

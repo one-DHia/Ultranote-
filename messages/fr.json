@@ -595,5 +595,80 @@
     "openAttendanceLink": "Gérer l'assiduité",
     "noPendingAbsences": "Aucune absence ou retard en attente.",
     "quickPortalLinksTitle": "Accès rapides Administration"
+  },
+  "landing": {
+    "nav": {
+      "tagline": "Gestion scolaire · Algérie",
+      "portals": "4 Portails",
+      "features": "Fonctionnalités",
+      "sovereignty": "Loi 18-07",
+      "signIn": "Connexion",
+      "tryDemo": "Démo"
+    },
+    "hero": {
+      "badge": "Conçu pour les écoles privées & publiques d'Algérie · Loi 18-07",
+      "title": "La gestion scolaire moderne, pensée pour l'Algérie.",
+      "subtitle": "Notes, moyennes pondérées, emploi du temps Dimanche–Jeudi, devoirs, absences et messagerie interne — en Français, Arabe (RTL) et Anglais, sur mobile et ordinateur.",
+      "ctaDemo": "Tester la démo en 1 clic",
+      "ctaLogin": "Connexion établissement"
+    },
+    "stats": {
+      "portals": "Portails dédiés",
+      "languages": "Trilingue & RTL natif",
+      "trimesters": "Trimestres séquentiels",
+      "sovereign": "Hébergeable en Algérie"
+    },
+    "preview": {
+      "termOpen": "T1 · Ouvert",
+      "generalAverage": "Moyenne générale T1",
+      "excellent": "Tableau d'honneur",
+      "math": "Mathématiques",
+      "physics": "Sciences Physiques",
+      "coeff": "Coeff.",
+      "weekDays": "Dimanche – Jeudi",
+      "liveDemo": "Démo interactive"
+    },
+    "portals": {
+      "eyebrow": "Un espace sur mesure pour chacun",
+      "title": "4 portails connectés en temps réel",
+      "subtitle": "Chaque acteur de l'établissement accède uniquement à ce dont il a besoin, depuis son téléphone ou son ordinateur.",
+      "studentTag": "Élève",
+      "studentTitle": "Portail Élève",
+      "studentDesc": "Consultation des notes par matière, moyennes pondérées, emploi du temps de la semaine, devoirs et absences.",
+      "parentTag": "Multi-enfants",
+      "parentTitle": "Portail Parent",
+      "parentDesc": "Suivi en temps réel de tous ses enfants dans l'école : notes, retards, absences justifiées et contact direct avec la Vie Scolaire.",
+      "teacherTag": "Pédagogie",
+      "teacherTitle": "Portail Professeur",
+      "teacherDesc": "Saisie rapide des notes avec coefficients libres par évaluation, appel par séance, publication de devoirs et annonces de classe.",
+      "adminTag": "Direction & Vie Scolaire",
+      "adminTitle": "Portail Administration",
+      "adminDesc": "Comptes @ultranote.com, import CSV, classes et matières, éditeur d'emploi du temps anti-conflits, transferts d'élèves et clôture des trimestres.",
+      "tryPortal": "Tester ce portail"
+    },
+    "features": {
+      "eyebrow": "Pensé pour le terrain algérien",
+      "title": "Tout ce qui compte, sans lourdeur",
+      "subtitle": "Construit autour des réalités des CEM, lycées et écoles privées en Algérie.",
+      "calendarTitle": "Calendrier Dimanche–Jeudi & Trimestres T1 → T3",
+      "calendarDesc": "Emplois du temps sur la semaine algérienne et ouverture séquentielle stricte des trimestres contrôlée par la Direction.",
+      "rtlTitle": "Trilingue FR / AR / EN & RTL irréprochable",
+      "rtlDesc": "Bascule instantanée vers l'arabe droite-à-gauche avec police Cairo et mise en page logique sur chaque composant.",
+      "sovereigntyTitle": "Souveraineté totale (Loi 18-07)",
+      "sovereigntyDesc": "Architecture 100 % auto-hébergeable en Algérie (PostgreSQL + Docker + sauvegardes quotidiennes), sans dépendance cloud étrangère.",
+      "integrityTitle": "Intégrité stricte des notes",
+      "integrityDesc": "Seul le professeur affecté saisit et modifie ses notes. Les absences aux évaluations sont rattrapables avant clôture puis comptées 0/20.",
+      "messagingTitle": "Vie Scolaire & messagerie maîtrisée",
+      "messagingDesc": "Échanges texte uniquement entre comptes @ultranote.com, sans chat élève-à-élève, et justifications d'absences réservées à la Vie Scolaire.",
+      "mobileTitle": "Fluide sur mobile & desktop",
+      "mobileDesc": "Zéro application à installer : accès immédiat sur smartphone 4G pour les parents et élèves, et confort grand écran pour l'administration."
+    },
+    "cta": {
+      "badge": "Programme Écoles Pilotes",
+      "title": "Prêt à moderniser votre établissement ?",
+      "subtitle": "Explorez les 4 portails immédiatement en un clic — sans mot de passe ni inscription — directement depuis votre téléphone.",
+      "demoButton": "Ouvrir le Mode Démo",
+      "loginButton": "Se connecter"
+    }
   }
 }

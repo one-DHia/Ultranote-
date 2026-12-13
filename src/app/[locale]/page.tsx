@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSession, normalizeLocale } from "@/lib/auth/session";
+import { LandingClient } from "@/components/landing/LandingClient";
+import type { Locale } from "@/i18n/request";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +25,7 @@ function getRolePortalPath(role: string): string {
 
 export default async function LocaleHomePage({ params }: LocaleHomePageProps) {
   const { locale } = await params;
-  const typedLocale = normalizeLocale(locale);
+  const typedLocale = normalizeLocale(locale) as Locale;
   const session = await getSession();
 
   if (session) {
@@ -36,5 +38,5 @@ export default async function LocaleHomePage({ params }: LocaleHomePageProps) {
     }
   }
 
-  redirect(`/${typedLocale}/login`);
+  return <LandingClient locale={typedLocale} />;
 }
