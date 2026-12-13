@@ -19,15 +19,5 @@ jobs:
           TARGET_REF="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
           git clone --depth 1 --branch "$TARGET_REF" "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
       - name: Build production Docker image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: ./Dockerfile
-          push: false
-          tags: ultranote:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+        run: docker build -t ultranote:ci .
