@@ -45,23 +45,57 @@ export async function loadPortalContext(
     redirect(`/${locale}/login`);
   }
 
-  const dbUser = await prisma.user.findUnique({
-    where: { id: tokenSession.id },
-    select: {
-      id: true,
-      schoolId: true,
-      role: true,
-      adminType: true,
-      identifier: true,
-      firstName: true,
-      lastName: true,
-      locale: true,
-      mustChangePassword: true,
-      isActive: true,
-    },
-  });
+  // Round-trip 1: fetch user + school + active terms + recent notifications in parallel
+  const [dbUser, notificationsRaw, readableClassIds] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: tokenSession.id },
+      select: {
+        id: true,
+        schoolId: true,
+        role: true,
+        adminType: true,
+        identifier: true,
+        firstName: true,
+        lastName: true,
+        locale: true,
+        mustChangePassword: true,
+        isActive: true,
+        school: {
+          select: {
+            id: true,
+            name: true,
+            academicYear: true,
+            terms: {
+              orderBy: { code: "asc" },
+              select: { code: true, status: true, academicYear: true },
+            },
+          },
+        },
+      },
+    }),
+    prisma.notification.findMany({
+      where: {
+        schoolId: tokenSession.schoolId,
+        targetUserId: tokenSession.id,
+      },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+      select: {
+        id: true,
+        titleKey: true,
+        payload: true,
+        readAt: true,
+        createdAt: true,
+      },
+    }),
+    getReadableClassIdsForUser({
+      id: tokenSession.id,
+      schoolId: tokenSession.schoolId,
+      role: tokenSession.role,
+    }),
+  ]);
 
-  if (!dbUser || !dbUser.isActive) {
+  if (!dbUser || !dbUser.isActive || !dbUser.school) {
     redirect(`/${locale}/login`);
   }
 
@@ -79,76 +113,42 @@ export async function loadPortalContext(
     redirect(`/${locale}${getRolePortalPath(dbUser.role)}`);
   }
 
-  const school = await prisma.school.findUnique({
-    where: { id: dbUser.schoolId },
-    select: {
-      id: true,
-      name: true,
-      academicYear: true,
+  const school = {
+    id: dbUser.school.id,
+    name: dbUser.school.name,
+    academicYear: dbUser.school.academicYear,
+  };
+
+  // Round-trip 2: single unread mail count
+  const unreadMailCount = await prisma.message.count({
+    where: {
+      schoolId: school.id,
+      OR: [
+        {
+          recipientId: dbUser.id,
+          readAt: null,
+        },
+        ...(readableClassIds.length > 0
+          ? [
+              {
+                classId: { in: readableClassIds },
+                senderId: { not: dbUser.id },
+                reads: {
+                  none: {
+                    userId: dbUser.id,
+                  },
+                },
+              },
+            ]
+          : []),
+      ],
     },
   });
 
-  if (!school) {
-    redirect(`/${locale}/login`);
-  }
-
-  const readableClassIds = await getReadableClassIdsForUser({
-    id: dbUser.id,
-    schoolId: school.id,
-    role: dbUser.role,
-  });
-
-  const [terms, unreadMailCount, notificationsRaw] = await Promise.all([
-    prisma.term.findMany({
-      where: {
-        schoolId: school.id,
-        academicYear: school.academicYear,
-      },
-      orderBy: { code: "asc" },
-      select: { code: true, status: true },
-    }),
-    prisma.message.count({
-      where: {
-        schoolId: school.id,
-        OR: [
-          {
-            recipientId: dbUser.id,
-            readAt: null,
-          },
-          ...(readableClassIds.length > 0
-            ? [
-                {
-                  classId: { in: readableClassIds },
-                  senderId: { not: dbUser.id },
-                  reads: {
-                    none: {
-                      userId: dbUser.id,
-                    },
-                  },
-                },
-              ]
-            : []),
-        ],
-      },
-    }),
-    prisma.notification.findMany({
-      where: {
-        schoolId: school.id,
-        targetUserId: dbUser.id,
-      },
-      orderBy: { createdAt: "desc" },
-      take: 20,
-      select: {
-        id: true,
-        titleKey: true,
-        payload: true,
-        readAt: true,
-        createdAt: true,
-      },
-    }),
-  ]);
-
-  const termMap = new Map(terms.map((t) => [t.code, t.status]));
+  const termsForYear = dbUser.school.terms.filter(
+    (t) => t.academicYear === school.academicYear
+  );
+  const termMap = new Map(termsForYear.map((t) => [t.code, t.status]));
   const trimesters: TermSummary[] = (["T1", "T2", "T3"] as const).map((code) => ({
     code,
     status: termMap.get(code) ?? (code === "T1" ? "OPEN" : "LOCKED"),
