@@ -100,7 +100,11 @@ export async function GET(req: Request) {
             role: "STUDENT",
           },
         },
-        orderBy: { createdAt: "asc" },
+        orderBy: [
+          { createdAt: "asc" },
+          { student: { firstName: "asc" } },
+          { studentId: "asc" },
+        ],
         select: { studentId: true },
       });
 

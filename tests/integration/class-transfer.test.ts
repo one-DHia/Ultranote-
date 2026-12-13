@@ -297,10 +297,19 @@ describe("Bloc 3 integration: Sunday-Thursday timetable & mid-year class transfe
     student2Id = student2.id;
     unlinkedStudentId = unlinkedStudent.id;
 
+    const nowMs = Date.now();
     await prisma.parentStudent.createMany({
       data: [
-        { parentId: parent.id, studentId: student1Id },
-        { parentId: parent.id, studentId: student2Id },
+        {
+          parentId: parent.id,
+          studentId: student1Id,
+          createdAt: new Date(nowMs - 1000),
+        },
+        {
+          parentId: parent.id,
+          studentId: student2Id,
+          createdAt: new Date(nowMs),
+        },
       ],
     });
 

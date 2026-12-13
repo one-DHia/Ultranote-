@@ -28,7 +28,11 @@ export default async function ParentSchedulePage({
         role: "STUDENT",
       },
     },
-    orderBy: { createdAt: "asc" },
+    orderBy: [
+      { createdAt: "asc" },
+      { student: { firstName: "asc" } },
+      { studentId: "asc" },
+    ],
     select: {
       student: {
         select: {
