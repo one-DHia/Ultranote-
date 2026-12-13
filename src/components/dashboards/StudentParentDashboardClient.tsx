@@ -155,8 +155,8 @@ export function StudentParentDashboardClient({
         ? homeworkData.homework.slice(0, 12)
         : [];
 
-      const attRows = Array.isArray(attendanceData?.attendance)
-        ? attendanceData.attendance
+      const attRows = Array.isArray(attendanceData?.attendances)
+        ? attendanceData.attendances
         : [];
       const attSummary: DashboardAttendanceSummary = {
         present: 0,

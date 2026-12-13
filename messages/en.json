@@ -58,7 +58,9 @@
     "empty": "No data available",
     "signOut": "Sign out",
     "changePassword": "Change password",
-    "markAllRead": "Mark all read"
+    "markAllRead": "Mark all read",
+    "networkError": "Network error",
+    "genericError": "An error occurred"
   },
   "notifications": {
     "termClosed": "Trimester {term} has been closed",
@@ -153,7 +155,10 @@
     "statusTempPwd": "Temp Password",
     "resetPwd": "Reset PWD",
     "printCardsTitle": "Printable Account Cards",
-    "printNow": "Print Now"
+    "printNow": "Print Now",
+    "createError": "Unable to create account.",
+    "csvImportFailed": "CSV import failed.",
+    "linkFailed": "Failed to link parent and student."
   },
   "adminClasses": {
     "pageTitle": "Classes & Subjects",
@@ -198,7 +203,11 @@
     "transferSubmit": "Confirm Transfer",
     "transferring": "Transferring...",
     "transferSuccess": "Student transferred successfully. All existing grades are preserved.",
-    "noStudentsAvailable": "No students available to transfer."
+    "noStudentsAvailable": "No students available to transfer.",
+    "transferFailed": "Unable to transfer student.",
+    "createClassFailed": "Unable to create class.",
+    "createSubjectFailed": "Unable to create subject.",
+    "assignFailed": "Unable to assign subject."
   },
   "schedule": {
     "pageTitle": "Weekly Timetable",
@@ -305,6 +314,13 @@
     "selectStudentLabel": "Student",
     "readOnlyNotice": "Read-only view — only teachers are authorized to enter or edit grades.",
     "transferredFrom": "Earned in {className}",
+    "unableToLoadDossier": "Unable to load student dossier.",
+    "unableToLoadGrades": "Unable to load grades.",
+    "loadEvaluationsFailed": "Failed to load evaluations.",
+    "loadGradesFailed": "Failed to load grades.",
+    "createEvalFailed": "Unable to create evaluation.",
+    "deleteEvalFailed": "Unable to delete evaluation.",
+    "saveGradesFailed": "Unable to save grades.",
     "types": {
       "HOMEWORK": "Homework",
       "TEST": "Test",

@@ -233,7 +233,7 @@ export function AdminAccountsClient({
       }
 
       if (!res.ok) {
-        setFormError(data?.error?.message ?? "Error");
+        setFormError(data?.error?.message ?? t("createError"));
         return;
       }
 
@@ -251,7 +251,7 @@ export function AdminAccountsClient({
       ]);
       await refreshUsers();
     } catch {
-      setFormError("Network error");
+      setFormError(tCommon("networkError"));
     } finally {
       setCreatingUser(false);
     }
@@ -316,7 +316,7 @@ export function AdminAccountsClient({
       }
 
       if (!res.ok) {
-        setCsvError(data?.error?.message ?? "Import failed");
+        setCsvError(data?.error?.message ?? t("csvImportFailed"));
         return;
       }
 
@@ -338,7 +338,7 @@ export function AdminAccountsClient({
       setCsvText("");
       await refreshUsers();
     } catch {
-      setCsvError("Network error");
+      setCsvError(tCommon("networkError"));
     } finally {
       setImportingCsv(false);
     }
@@ -362,13 +362,13 @@ export function AdminAccountsClient({
       });
       const data = await res.json();
       if (!res.ok) {
-        setLinkError(data?.error?.message ?? "Failed to link parent and student");
+        setLinkError(data?.error?.message ?? t("linkFailed"));
         return;
       }
       setLinkMessage(t("linkSuccess"));
       await refreshUsers();
     } catch {
-      setLinkError("Network error");
+      setLinkError(tCommon("networkError"));
     } finally {
       setLinking(false);
     }

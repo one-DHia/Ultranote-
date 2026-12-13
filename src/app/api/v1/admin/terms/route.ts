@@ -110,13 +110,24 @@ export async function PATCH(req: Request) {
           );
         }
 
-        await tx.term.update({
-          where: { id: target.id },
+        const closedTarget = await tx.term.updateMany({
+          where: {
+            id: target.id,
+            status: "OPEN",
+          },
           data: {
             status: "CLOSED",
             closedAt: now,
           },
         });
+
+        if (closedTarget.count === 0) {
+          throw new ApiError(
+            409,
+            "INVALID_TERM_TRANSITION",
+            `Cannot close trimester ${body.code} because its status changed concurrently`
+          );
+        }
 
         eventsToEmit.push(
           {
@@ -132,33 +143,43 @@ export async function PATCH(req: Request) {
         );
 
         if (body.code === "T1" && t2.status === "LOCKED") {
-          await tx.term.update({
-            where: { id: t2.id },
+          const unlockedT2 = await tx.term.updateMany({
+            where: {
+              id: t2.id,
+              status: "LOCKED",
+            },
             data: {
               status: "OPEN",
               openedAt: now,
               closedAt: null,
             },
           });
-          eventsToEmit.push({
-            eventType: "TERM_OPENED",
-            titleKey: "notifications.termOpened",
-            termCode: "T2",
-          });
+          if (unlockedT2.count > 0) {
+            eventsToEmit.push({
+              eventType: "TERM_OPENED",
+              titleKey: "notifications.termOpened",
+              termCode: "T2",
+            });
+          }
         } else if (body.code === "T2" && t3.status === "LOCKED") {
-          await tx.term.update({
-            where: { id: t3.id },
+          const unlockedT3 = await tx.term.updateMany({
+            where: {
+              id: t3.id,
+              status: "LOCKED",
+            },
             data: {
               status: "OPEN",
               openedAt: now,
               closedAt: null,
             },
           });
-          eventsToEmit.push({
-            eventType: "TERM_OPENED",
-            titleKey: "notifications.termOpened",
-            termCode: "T3",
-          });
+          if (unlockedT3.count > 0) {
+            eventsToEmit.push({
+              eventType: "TERM_OPENED",
+              titleKey: "notifications.termOpened",
+              termCode: "T3",
+            });
+          }
         }
       } else {
         // action === "OPEN"
@@ -198,12 +219,6 @@ export async function PATCH(req: Request) {
                 "Cannot reopen T1 while T2 is closed or T3 is unlocked"
               );
             }
-            if (t2.status === "OPEN") {
-              await tx.term.update({
-                where: { id: t2.id },
-                data: { status: "LOCKED" },
-              });
-            }
           } else if (body.code === "T2") {
             if (t3.status === "CLOSED") {
               throw new ApiError(
@@ -212,23 +227,63 @@ export async function PATCH(req: Request) {
                 "Cannot reopen T2 while T3 is closed"
               );
             }
-            if (t3.status === "OPEN") {
-              await tx.term.update({
-                where: { id: t3.id },
-                data: { status: "LOCKED" },
-              });
-            }
           }
         }
 
-        await tx.term.update({
-          where: { id: target.id },
+        const expectedCurrentStatus = target.status;
+        const openedTarget = await tx.term.updateMany({
+          where: {
+            id: target.id,
+            status: expectedCurrentStatus,
+          },
           data: {
             status: "OPEN",
             openedAt: now,
             closedAt: null,
           },
         });
+
+        if (openedTarget.count === 0) {
+          throw new ApiError(
+            409,
+            "INVALID_TERM_TRANSITION",
+            `Cannot open trimester ${body.code} because its status changed concurrently`
+          );
+        }
+
+        if (expectedCurrentStatus === "CLOSED") {
+          if (body.code === "T1" && t2.status === "OPEN") {
+            const relockedT2 = await tx.term.updateMany({
+              where: {
+                id: t2.id,
+                status: "OPEN",
+              },
+              data: { status: "LOCKED" },
+            });
+            if (relockedT2.count === 0) {
+              throw new ApiError(
+                409,
+                "TERM_REOPEN_CONFLICT",
+                "Cannot reopen T1 while T2 is closed or unlocked"
+              );
+            }
+          } else if (body.code === "T2" && t3.status === "OPEN") {
+            const relockedT3 = await tx.term.updateMany({
+              where: {
+                id: t3.id,
+                status: "OPEN",
+              },
+              data: { status: "LOCKED" },
+            });
+            if (relockedT3.count === 0) {
+              throw new ApiError(
+                409,
+                "TERM_REOPEN_CONFLICT",
+                "Cannot reopen T2 while T3 is closed"
+              );
+            }
+          }
+        }
 
         eventsToEmit.push({
           eventType: "TERM_OPENED",

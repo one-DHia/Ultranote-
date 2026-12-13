@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { assertNoBinaryContentType } from "@/lib/api/guards";
+import { assertNoOptionalJsonUploads } from "@/lib/api/guards";
 import { ApiError, jsonError, requireSession } from "@/lib/auth/rbac";
 import { canUserReadClassMessage } from "@/lib/messaging/policy";
 
@@ -10,7 +10,7 @@ interface ReadRouteContext {
 
 export async function PATCH(req: Request, context: ReadRouteContext) {
   try {
-    assertNoBinaryContentType(req);
+    await assertNoOptionalJsonUploads(req);
     const session = await requireSession(req);
     const { id } = await context.params;
 

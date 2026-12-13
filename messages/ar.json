@@ -58,7 +58,9 @@
     "empty": "لا توجد بيانات متاحة",
     "signOut": "تسجيل الخروج",
     "changePassword": "تغيير كلمة المرور",
-    "markAllRead": "تحديد الكل كمقروء"
+    "markAllRead": "تحديد الكل كمقروء",
+    "networkError": "خطأ في الشبكة",
+    "genericError": "حدث خطأ"
   },
   "notifications": {
     "termClosed": "تم إغلاق الفصل {term}",
@@ -153,7 +155,10 @@
     "statusTempPwd": "كلمة مرور مؤقتة",
     "resetPwd": "إعادة تعيين",
     "printCardsTitle": "بطاقات المعرفات القابلة للطباعة",
-    "printNow": "بدء الطباعة"
+    "printNow": "بدء الطباعة",
+    "createError": "تعذر إنشاء الحساب.",
+    "csvImportFailed": "فشل استيراد ملف CSV.",
+    "linkFailed": "فشل ربط الولي بالتلميذ."
   },
   "adminClasses": {
     "pageTitle": "الأقسام والمواد",
@@ -198,7 +203,11 @@
     "transferSubmit": "تأكيد النقل",
     "transferring": "جاري النقل...",
     "transferSuccess": "تم نقل التلميذ بنجاح مع الاحتفاظ بجميع النقاط السابقة.",
-    "noStudentsAvailable": "لا يوجد تلاميذ متاحون للنقل."
+    "noStudentsAvailable": "لا يوجد تلاميذ متاحون للنقل.",
+    "transferFailed": "تعذر نقل التلميذ.",
+    "createClassFailed": "تعذر إنشاء القسم.",
+    "createSubjectFailed": "تعذر إنشاء المادة.",
+    "assignFailed": "تعذر إسناد المادة."
   },
   "schedule": {
     "pageTitle": "التوقيت الأسبوعي",
@@ -305,6 +314,13 @@
     "selectStudentLabel": "التلميذ",
     "readOnlyNotice": "اطلاع للقراءة فقط — الأساتذة وحدهم مخولون بحجز النقاط.",
     "transferredFrom": "مكتسب في {className}",
+    "unableToLoadDossier": "تعذر تحميل ملف التلميذ.",
+    "unableToLoadGrades": "تعذر تحميل النقاط.",
+    "loadEvaluationsFailed": "فشل تحميل التقييمات.",
+    "loadGradesFailed": "فشل تحميل النقاط.",
+    "createEvalFailed": "تعذر إنشاء التقييم.",
+    "deleteEvalFailed": "تعذر حذف التقييم.",
+    "saveGradesFailed": "تعذر حفظ النقاط.",
     "types": {
       "HOMEWORK": "واجب منزلي",
       "TEST": "فرض",
