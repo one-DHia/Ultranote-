@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
-import { BookOpen, GraduationCap, Plus, Users } from "lucide-react";
+import { ArrowLeftRight, BookOpen, GraduationCap, Plus, Users, X } from "lucide-react";
 import {
   AppShell,
   type AppShellNotification,
@@ -53,6 +53,15 @@ export interface AdminTeacherOption {
   identifier: string;
 }
 
+export interface AdminStudentTransferOption {
+  id: string;
+  firstName: string;
+  lastName: string;
+  identifier: string;
+  currentClassId: string | null;
+  currentClassName: string | null;
+}
+
 interface AdminClassesClientProps {
   locale: Locale;
   sessionUser: SessionUser;
@@ -65,6 +74,7 @@ interface AdminClassesClientProps {
   initialClasses: AdminClassItem[];
   initialSubjects: AdminSubjectItem[];
   teachers: AdminTeacherOption[];
+  initialStudents: AdminStudentTransferOption[];
 }
 
 export function AdminClassesClient({
@@ -79,6 +89,7 @@ export function AdminClassesClient({
   initialClasses,
   initialSubjects,
   teachers,
+  initialStudents,
 }: AdminClassesClientProps) {
   const t = useTranslations("adminClasses");
   const tCommon = useTranslations("common");
@@ -86,9 +97,25 @@ export function AdminClassesClient({
   const [selectedTerm, setSelectedTerm] = useState<"T1" | "T2" | "T3">(activeTerm);
   const [classes, setClasses] = useState<AdminClassItem[]>(initialClasses);
   const [subjects, setSubjects] = useState<AdminSubjectItem[]>(initialSubjects);
+  const [students, setStudents] = useState<AdminStudentTransferOption[]>(initialStudents);
 
   const [feedback, setFeedback] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Transfer Student modal state
+  const [transferModalOpen, setTransferModalOpen] = useState(false);
+  const [transferStudentId, setTransferStudentId] = useState(
+    initialStudents[0]?.id ?? ""
+  );
+  const [transferTargetClassId, setTransferTargetClassId] = useState(() => {
+    const firstStu = initialStudents[0];
+    const diffClass = initialClasses.find(
+      (c) => c.id !== firstStu?.currentClassId
+    );
+    return diffClass?.id ?? initialClasses[0]?.id ?? "";
+  });
+  const [transferring, setTransferring] = useState(false);
+  const [transferError, setTransferError] = useState<string | null>(null);
 
   // Create Class state
   const [className, setClassName] = useState("");
@@ -117,9 +144,10 @@ export function AdminClassesClient({
   const initials = `${sessionUser.firstName.charAt(0)}${sessionUser.lastName.charAt(0)}`.toUpperCase();
 
   const refreshData = async () => {
-    const [classesRes, subjectsRes] = await Promise.all([
+    const [classesRes, subjectsRes, studentsRes] = await Promise.all([
       fetch("/api/v1/admin/classes"),
       fetch("/api/v1/admin/subjects"),
+      fetch("/api/v1/admin/users?role=STUDENT"),
     ]);
     if (classesRes.ok) {
       const cData = await classesRes.json();
@@ -135,6 +163,75 @@ export function AdminClassesClient({
         setAssignSubjectId(sData.subjects[0].id);
         setAssignCoeff(String(sData.subjects[0].defaultCoefficient));
       }
+    }
+    if (studentsRes.ok) {
+      const uData = await studentsRes.json();
+      const nextStudents: AdminStudentTransferOption[] = (uData.users ?? []).map(
+        (u: {
+          id: string;
+          firstName: string;
+          lastName: string;
+          identifier: string;
+          enrollments?: Array<{
+            classId: string;
+            class: { id: string; name: string };
+          }>;
+        }) => ({
+          id: u.id,
+          firstName: u.firstName,
+          lastName: u.lastName,
+          identifier: u.identifier,
+          currentClassId: u.enrollments?.[0]?.classId ?? null,
+          currentClassName: u.enrollments?.[0]?.class.name ?? null,
+        })
+      );
+      setStudents(nextStudents);
+    }
+  };
+
+  const openTransferModal = () => {
+    setTransferError(null);
+    const selectedStu =
+      students.find((s) => s.id === transferStudentId) ?? students[0];
+    if (selectedStu) {
+      setTransferStudentId(selectedStu.id);
+      const differentClass = classes.find(
+        (c) => c.id !== selectedStu.currentClassId
+      );
+      setTransferTargetClassId(differentClass?.id ?? classes[0]?.id ?? "");
+    }
+    setTransferModalOpen(true);
+  };
+
+  const handleTransferStudent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!transferStudentId || !transferTargetClassId) return;
+    setTransferError(null);
+    setErrorMsg(null);
+    setFeedback(null);
+    setTransferring(true);
+
+    try {
+      const res = await fetch(
+        `/api/v1/admin/students/${encodeURIComponent(transferStudentId)}/transfer`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ targetClassId: transferTargetClassId }),
+        }
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setTransferError(data?.error?.message ?? "Error transferring student");
+        return;
+      }
+      setTransferModalOpen(false);
+      setFeedback(t("transferSuccess"));
+      await refreshData();
+    } catch {
+      setTransferError("Network error");
+    } finally {
+      setTransferring(false);
     }
   };
 
@@ -270,13 +367,24 @@ export function AdminClassesClient({
       notifications={notifications}
     >
       {/* Header Banner */}
-      <section className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-xs">
-        <h2 className="font-headline text-headline-md text-on-surface">
-          {t("pageTitle")}
-        </h2>
-        <p className="font-body text-body-md text-on-surface-variant">
-          {t("pageSubtitle")}
-        </p>
+      <section className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md lg:p-gutter-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+        <div className="flex flex-col gap-gutter-xs">
+          <h2 className="font-headline text-headline-md text-on-surface">
+            {t("pageTitle")}
+          </h2>
+          <p className="font-body text-body-md text-on-surface-variant">
+            {t("pageSubtitle")}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={openTransferModal}
+          disabled={students.length === 0 || classes.length === 0}
+          className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary-container text-on-primary-container hover:bg-primary disabled:opacity-60 font-label text-label-lg shrink-0 transition-colors duration-state-change"
+        >
+          <ArrowLeftRight className="w-4 h-4 shrink-0" aria-hidden={true} />
+          <span>{t("transferBtn")}</span>
+        </button>
       </section>
 
       {errorMsg && (
@@ -652,6 +760,145 @@ export function AdminClassesClient({
           </table>
         </div>
       </section>
+
+      {/* Transfer Student Modal */}
+      {transferModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-gutter-md">
+          <div
+            className="fixed inset-0 bg-scrim opacity-40"
+            onClick={() => setTransferModalOpen(false)}
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="transfer-student-modal-title"
+            className="relative z-10 w-full max-w-lg rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md"
+          >
+            <div className="flex items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-sm">
+              <div className="flex items-center gap-gutter-xs text-primary-container">
+                <ArrowLeftRight className="w-4 h-4 shrink-0" aria-hidden={true} />
+                <h3
+                  id="transfer-student-modal-title"
+                  className="font-title text-title-lg text-on-surface"
+                >
+                  {t("transferTitle")}
+                </h3>
+              </div>
+              <button
+                type="button"
+                aria-label={tCommon("close")}
+                onClick={() => setTransferModalOpen(false)}
+                className="p-gutter-xs rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface"
+              >
+                <X className="w-4 h-4" aria-hidden={true} />
+              </button>
+            </div>
+
+            <p className="font-body text-body-md text-on-surface-variant">
+              {t("transferDescription")}
+            </p>
+
+            {transferError && (
+              <div
+                role="alert"
+                className="p-gutter-sm rounded bg-error-container text-on-error-container border border-outline-variant font-label text-label-lg"
+              >
+                {transferError}
+              </div>
+            )}
+
+            {students.length === 0 ? (
+              <p className="font-body text-body-md text-on-surface-variant">
+                {t("noStudentsAvailable")}
+              </p>
+            ) : (
+              <form
+                onSubmit={handleTransferStudent}
+                className="flex flex-col gap-gutter-md"
+              >
+                <label className="flex flex-col gap-gutter-xs">
+                  <span className="font-label text-label-lg text-on-surface">
+                    {t("selectStudentLabel")}
+                  </span>
+                  <select
+                    required
+                    value={transferStudentId}
+                    onChange={(e) => {
+                      const nextId = e.target.value;
+                      setTransferStudentId(nextId);
+                      const stu = students.find((s) => s.id === nextId);
+                      if (stu) {
+                        const diff = classes.find(
+                          (c) => c.id !== stu.currentClassId
+                        );
+                        if (diff) setTransferTargetClassId(diff.id);
+                      }
+                    }}
+                    className="rounded border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-on-surface"
+                  >
+                    {students.map((stu) => (
+                      <option key={stu.id} value={stu.id}>
+                        {stu.firstName} {stu.lastName} ({stu.identifier})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <div className="px-gutter-sm py-gutter-xs rounded bg-surface-container-low border border-outline-variant font-label text-label-lg text-on-surface-variant">
+                  {(() => {
+                    const currentStu = students.find(
+                      (s) => s.id === transferStudentId
+                    );
+                    return currentStu?.currentClassName
+                      ? t("currentClassLabel", {
+                          className: currentStu.currentClassName,
+                        })
+                      : t("noCurrentClass");
+                  })()}
+                </div>
+
+                <label className="flex flex-col gap-gutter-xs">
+                  <span className="font-label text-label-lg text-on-surface">
+                    {t("targetClassLabel")}
+                  </span>
+                  <select
+                    required
+                    value={transferTargetClassId}
+                    onChange={(e) => setTransferTargetClassId(e.target.value)}
+                    className="rounded border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-on-surface"
+                  >
+                    {classes.map((cls) => (
+                      <option key={cls.id} value={cls.id}>
+                        {cls.name} ({cls.academicYear})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <div className="flex items-center justify-end gap-gutter-sm pt-gutter-xs">
+                  <button
+                    type="button"
+                    onClick={() => setTransferModalOpen(false)}
+                    className="px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low font-label text-label-lg"
+                  >
+                    {tCommon("cancel")}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={transferring || classes.length === 0}
+                    className="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary-container text-on-primary-container hover:bg-primary disabled:opacity-60 font-label text-label-lg"
+                  >
+                    <ArrowLeftRight className="w-4 h-4 shrink-0" aria-hidden={true} />
+                    <span>
+                      {transferring ? t("transferring") : t("transferSubmit")}
+                    </span>
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </AppShell>
   );
 }

@@ -14,7 +14,7 @@ export default async function AdminClassesPage({
   const { locale } = await params;
   const ctx = await loadPortalContext(locale, ["ADMIN"]);
 
-  const [classes, subjects, teachers] = await Promise.all([
+  const [classes, subjects, teachers, students] = await Promise.all([
     prisma.class.findMany({
       where: { schoolId: ctx.school.id },
       orderBy: [{ academicYear: "desc" }, { level: "asc" }, { name: "asc" }],
@@ -62,6 +62,34 @@ export default async function AdminClassesPage({
         identifier: true,
       },
     }),
+    prisma.user.findMany({
+      where: {
+        schoolId: ctx.school.id,
+        role: "STUDENT",
+        isActive: true,
+      },
+      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        identifier: true,
+        enrollments: {
+          where: { isActive: true },
+          orderBy: { startDate: "desc" },
+          take: 1,
+          select: {
+            classId: true,
+            class: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    }),
   ]);
 
   return (
@@ -77,6 +105,14 @@ export default async function AdminClassesPage({
       initialClasses={classes}
       initialSubjects={subjects}
       teachers={teachers}
+      initialStudents={students.map((stu) => ({
+        id: stu.id,
+        firstName: stu.firstName,
+        lastName: stu.lastName,
+        identifier: stu.identifier,
+        currentClassId: stu.enrollments[0]?.classId ?? null,
+        currentClassName: stu.enrollments[0]?.class.name ?? null,
+      }))}
     />
   );
 }
