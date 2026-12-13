@@ -4,17 +4,15 @@ import React from "react";
 import { useTranslations } from "next-intl";
 import {
   ArrowRight,
+  BadgeCheck,
   BookOpen,
   Building2,
-  CalendarDays,
   CheckCircle2,
+  ClipboardCheck,
+  FilePenLine,
   GraduationCap,
-  Languages,
-  Lock,
   Mail,
-  ShieldCheck,
-  Smartphone,
-  Sparkles,
+  UserCog,
   Users,
 } from "lucide-react";
 import { Link, usePathname, useRouter } from "@/i18n/routing";
@@ -26,8 +24,6 @@ interface LandingClientProps {
 
 export function LandingClient({ locale }: LandingClientProps) {
   const t = useTranslations("landing");
-  const tApp = useTranslations("app");
-  const tAuth = useTranslations("auth");
   const tLang = useTranslations("language");
 
   const router = useRouter();
@@ -38,120 +34,41 @@ export function LandingClient({ locale }: LandingClientProps) {
     router.replace(pathname || "/", { locale: targetLocale });
   };
 
-  const portals = [
-    {
-      key: "student",
-      Icon: GraduationCap,
-      accent: "bg-primary-container text-on-primary-container",
-      title: t("portals.studentTitle"),
-      desc: t("portals.studentDesc"),
-      tag: t("portals.studentTag"),
-    },
-    {
-      key: "parent",
-      Icon: Users,
-      accent: "bg-success text-on-success",
-      title: t("portals.parentTitle"),
-      desc: t("portals.parentDesc"),
-      tag: t("portals.parentTag"),
-    },
-    {
-      key: "teacher",
-      Icon: BookOpen,
-      accent: "bg-secondary text-on-secondary",
-      title: t("portals.teacherTitle"),
-      desc: t("portals.teacherDesc"),
-      tag: t("portals.teacherTag"),
-    },
-    {
-      key: "admin",
-      Icon: Building2,
-      accent: "bg-tertiary-container text-on-tertiary-container",
-      title: t("portals.adminTitle"),
-      desc: t("portals.adminDesc"),
-      tag: t("portals.adminTag"),
-    },
-  ];
-
-  const features = [
-    {
-      key: "calendar",
-      Icon: CalendarDays,
-      title: t("features.calendarTitle"),
-      desc: t("features.calendarDesc"),
-    },
-    {
-      key: "rtl",
-      Icon: Languages,
-      title: t("features.rtlTitle"),
-      desc: t("features.rtlDesc"),
-    },
-    {
-      key: "sovereignty",
-      Icon: ShieldCheck,
-      title: t("features.sovereigntyTitle"),
-      desc: t("features.sovereigntyDesc"),
-    },
-    {
-      key: "integrity",
-      Icon: Lock,
-      title: t("features.integrityTitle"),
-      desc: t("features.integrityDesc"),
-    },
-    {
-      key: "messaging",
-      Icon: Mail,
-      title: t("features.messagingTitle"),
-      desc: t("features.messagingDesc"),
-    },
-    {
-      key: "mobile",
-      Icon: Smartphone,
-      title: t("features.mobileTitle"),
-      desc: t("features.mobileDesc"),
-    },
-  ];
-
   return (
-    <div className="min-h-screen bg-surface text-on-surface flex flex-col">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-30 bg-surface-container-lowest/95 backdrop-blur border-b border-outline-variant">
-        <div className="max-w-6xl mx-auto px-gutter-md lg:px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
-          <Link href="/" className="flex items-center gap-gutter-sm shrink-0">
-            <div className="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+    <div className="bg-surface text-on-surface font-body min-h-screen antialiased flex flex-col">
+      {/* Top Site Navigation */}
+      <header className="bg-surface-container-lowest border-b border-outline-variant">
+        <div className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+          <a href="#top" className="flex items-center gap-gutter-sm shrink-0">
+            <span className="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
               <GraduationCap className="w-5 h-5" aria-hidden={true} />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-headline text-title-lg text-on-surface">
-                {tApp("name")}
-              </span>
-              <span className="font-label text-label-sm text-on-surface-variant hidden sm:inline">
-                {t("nav.tagline")}
-              </span>
-            </div>
-          </Link>
+            </span>
+            <span className="font-headline text-title-lg text-on-surface">
+              Ultranote
+            </span>
+          </a>
 
           <nav
-            aria-label="Primary"
-            className="hidden md:flex items-center gap-gutter-lg font-label text-label-lg text-on-surface-variant"
+            aria-label="Navigation principale"
+            className="hidden md:flex items-center gap-gutter-lg"
           >
             <a
               href="#portals"
-              className="hover:text-on-surface transition-colors duration-state-change"
+              className="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change"
             >
-              {t("nav.portals")}
+              {t("navPortals")}
             </a>
             <a
-              href="#features"
-              className="hover:text-on-surface transition-colors duration-state-change"
+              href="#standards"
+              className="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change"
             >
-              {t("nav.features")}
+              {t("navStandards")}
             </a>
             <a
-              href="#sovereignty"
-              className="hover:text-on-surface transition-colors duration-state-change"
+              href="#demo"
+              className="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change"
             >
-              {t("nav.sovereignty")}
+              {t("navContact")}
             </a>
           </nav>
 
@@ -183,338 +100,407 @@ export function LandingClient({ locale }: LandingClientProps) {
             </div>
 
             <Link
-              href="/login"
-              className="hidden sm:inline-flex items-center px-gutter-md py-gutter-sm rounded bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors duration-state-change font-label text-label-lg"
-            >
-              {t("nav.signIn")}
-            </Link>
-
-            <Link
               href="/demo"
-              className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-primary-container text-on-primary-container hover:bg-primary transition-colors duration-state-change font-label text-label-lg"
+              className="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded bg-primary-container text-on-primary-container hover:bg-primary transition-colors duration-state-change"
             >
-              <Sparkles className="w-4 h-4 shrink-0" aria-hidden={true} />
-              <span>{t("nav.tryDemo")}</span>
+              <span className="font-label text-label-lg">{t("demoBtn")}</span>
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="flex-1">
+      <main id="top" className="flex-1">
         {/* Hero Section */}
-        <section className="max-w-6xl mx-auto px-gutter-md lg:px-gutter-lg pt-section pb-section">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
-            <div className="lg:col-span-7 flex flex-col gap-gutter-lg">
-              <div className="inline-flex items-center gap-gutter-xs self-start px-gutter-md py-gutter-xs rounded-full bg-surface-container-low border border-outline-variant text-primary-container">
-                <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden={true} />
-                <span className="font-label text-label-sm">
-                  {t("hero.badge")}
+        <section className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div className="lg:col-span-7 flex flex-col items-start gap-gutter-lg">
+            <span className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low border border-outline-variant text-primary-container">
+              <BadgeCheck className="w-4 h-4 shrink-0" aria-hidden={true} />
+              <span className="font-label text-label-sm">
+                {t("heroEyebrow")}
+              </span>
+            </span>
+
+            <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-on-surface text-balance">
+              {t("heroTitle")}
+            </h1>
+
+            <p className="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+              {t("heroSub")}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-gutter-md">
+              <Link
+                href="/demo"
+                className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-primary-container text-on-primary-container hover:bg-primary transition-colors duration-state-change"
+              >
+                <span className="font-label text-label-lg">
+                  {t("heroPrimaryCta")}
+                </span>
+                <ArrowRight
+                  className="w-4 h-4 shrink-0 rtl:rotate-180"
+                  aria-hidden={true}
+                />
+              </Link>
+            </div>
+          </div>
+
+          {/* Visible Role Preview Cards (Élève, Prof, Direction) */}
+          <div className="lg:col-span-5 flex flex-col">
+            <div className="bg-surface-container-low border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+              <div className="flex items-center justify-between gap-gutter-sm px-gutter-xs pb-gutter-xs border-b border-outline-variant">
+                <div className="flex items-center gap-gutter-xs">
+                  <Building2
+                    className="w-4 h-4 text-primary-container shrink-0"
+                    aria-hidden={true}
+                  />
+                  <span className="font-title text-title-md text-on-surface">
+                    {t("prevSchoolTitle")}
+                  </span>
+                </div>
+                <span className="px-gutter-sm py-0.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-sm tabular-nums">
+                  {t("prevYear")}
                 </span>
               </div>
 
-              <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-on-surface">
-                {t("hero.title")}
-              </h1>
-
-              <p className="font-body text-body-lg text-on-surface-variant max-w-2xl">
-                {t("hero.subtitle")}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-gutter-sm">
-                <Link
-                  href="/demo"
-                  className="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-primary-container text-on-primary-container hover:bg-primary transition-colors duration-state-change font-label text-title-md"
-                >
-                  <Sparkles className="w-4 h-4 shrink-0" aria-hidden={true} />
-                  <span>{t("hero.ctaDemo")}</span>
-                  <ArrowRight
-                    className="w-4 h-4 shrink-0 rtl:rotate-180"
-                    aria-hidden={true}
-                  />
-                </Link>
-
-                <Link
-                  href="/login"
-                  className="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors duration-state-change font-label text-title-md"
-                >
-                  <span>{t("hero.ctaLogin")}</span>
-                </Link>
-              </div>
-
-              {/* Trust Strip */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md pt-gutter-md border-t border-outline-variant">
-                <div className="flex flex-col gap-gutter-xs">
-                  <span className="font-mono text-title-lg text-primary tabular-nums">
-                    4
-                  </span>
-                  <span className="font-label text-label-sm text-on-surface-variant">
-                    {t("stats.portals")}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-gutter-xs">
-                  <span className="font-mono text-title-lg text-primary">
-                    FR · AR · EN
-                  </span>
-                  <span className="font-label text-label-sm text-on-surface-variant">
-                    {t("stats.languages")}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-gutter-xs">
-                  <span className="font-mono text-title-lg text-primary">
-                    T1 → T3
-                  </span>
-                  <span className="font-label text-label-sm text-on-surface-variant">
-                    {t("stats.trimesters")}
-                  </span>
-                </div>
-                <div className="flex flex-col gap-gutter-xs">
-                  <span className="font-mono text-title-lg text-success">
-                    18-07
-                  </span>
-                  <span className="font-label text-label-sm text-on-surface-variant">
-                    {t("stats.sovereign")}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Live Academic Preview Card */}
-            <div className="lg:col-span-5">
-              <div className="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
-                <div className="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-outline-variant">
+              {/* Élève & Parent */}
+              <article className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+                <header className="flex items-center justify-between gap-gutter-sm">
                   <div className="flex items-center gap-gutter-sm">
-                    <div className="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                    <span className="w-8 h-8 rounded bg-surface-container-low text-primary-container flex items-center justify-center shrink-0">
                       <GraduationCap className="w-4 h-4" aria-hidden={true} />
-                    </div>
+                    </span>
                     <div className="flex flex-col">
                       <span className="font-title text-title-md text-on-surface">
-                        Lycée El Mokrani
+                        {t("prevStudentTitle")}
                       </span>
-                      <span className="font-mono text-label-sm text-on-surface-variant">
-                        3AS-SE1 · 2026–2027
+                      <span className="font-label text-label-sm text-on-surface-variant">
+                        {t("prevStudentClass")}
                       </span>
                     </div>
                   </div>
-                  <span className="px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
-                    {t("preview.termOpen")}
+                  <span className="px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-mono text-label-sm tabular-nums">
+                    16.45 / 20
+                  </span>
+                </header>
+                <div className="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-outline-variant">
+                  <span className="font-body text-body-md text-on-surface-variant">
+                    {t("prevStudentSub")}
+                  </span>
+                  <span className="px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                    {t("prevStudentBadge")}
                   </span>
                 </div>
+              </article>
 
-                {/* Average Highlight */}
-                <div className="rounded-md bg-surface-container-low border border-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
-                  <div className="flex flex-col gap-gutter-xs">
-                    <span className="font-label text-label-sm text-on-surface-variant">
-                      {t("preview.generalAverage")}
+              {/* Enseignant (Prof) */}
+              <article className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+                <header className="flex items-center justify-between gap-gutter-sm">
+                  <div className="flex items-center gap-gutter-sm">
+                    <span className="w-8 h-8 rounded bg-surface-container-low text-primary-container flex items-center justify-center shrink-0">
+                      <FilePenLine className="w-4 h-4" aria-hidden={true} />
                     </span>
-                    <span className="font-mono text-headline-lg text-primary tabular-nums">
-                      16.45 / 20
-                    </span>
-                  </div>
-                  <span className="px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm">
-                    {t("preview.excellent")}
-                  </span>
-                </div>
-
-                {/* Sample Subjects */}
-                <div className="flex flex-col gap-gutter-xs">
-                  <div className="flex items-center justify-between p-gutter-sm rounded bg-surface border border-outline-variant/70">
                     <div className="flex flex-col">
                       <span className="font-title text-title-md text-on-surface">
-                        {t("preview.math")}
+                        {t("prevTeacherTitle")}
                       </span>
-                      <span className="font-mono text-label-sm text-on-surface-variant tabular-nums">
-                        {t("preview.coeff")} 5
+                      <span className="font-label text-label-sm text-on-surface-variant">
+                        {t("prevTeacherClass")}
                       </span>
                     </div>
-                    <span className="font-mono text-title-md text-success tabular-nums">
-                      17.25 / 20
-                    </span>
                   </div>
-                  <div className="flex items-center justify-between p-gutter-sm rounded bg-surface border border-outline-variant/70">
+                  <span className="px-gutter-sm py-0.5 rounded-full bg-surface-container-low text-primary-container font-label text-label-sm tabular-nums">
+                    {t("prevTeacherAvg")}
+                  </span>
+                </header>
+                <div className="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-outline-variant">
+                  <span className="font-body text-body-md text-on-surface-variant">
+                    {t("prevTeacherSub")}
+                  </span>
+                  <span className="px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                    {t("prevTeacherBadge")}
+                  </span>
+                </div>
+              </article>
+
+              {/* Direction */}
+              <article className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+                <header className="flex items-center justify-between gap-gutter-sm">
+                  <div className="flex items-center gap-gutter-sm">
+                    <span className="w-8 h-8 rounded bg-surface-container-low text-primary-container flex items-center justify-center shrink-0">
+                      <UserCog className="w-4 h-4" aria-hidden={true} />
+                    </span>
                     <div className="flex flex-col">
                       <span className="font-title text-title-md text-on-surface">
-                        {t("preview.physics")}
+                        {t("prevAdminTitle")}
                       </span>
-                      <span className="font-mono text-label-sm text-on-surface-variant tabular-nums">
-                        {t("preview.coeff")} 4
+                      <span className="font-label text-label-sm text-on-surface-variant">
+                        {t("prevAdminClass")}
                       </span>
                     </div>
-                    <span className="font-mono text-title-md text-success tabular-nums">
-                      15.80 / 20
-                    </span>
                   </div>
-                </div>
-
-                {/* Schedule + Status pills */}
-                <div className="flex flex-wrap items-center justify-between gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
-                  <span className="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-surface-variant">
-                    <CalendarDays className="w-4 h-4 shrink-0 text-primary-container" aria-hidden={true} />
-                    {t("preview.weekDays")}
+                  <span className="px-gutter-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums">
+                    {t("prevAdminRate")}
                   </span>
-                  <span className="inline-flex items-center gap-gutter-xs font-label text-label-sm text-success">
-                    <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden={true} />
-                    {t("preview.liveDemo")}
+                </header>
+                <div className="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-outline-variant">
+                  <span className="font-body text-body-md text-on-surface-variant">
+                    {t("prevAdminSub")}
+                  </span>
+                  <span className="px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                    {t("prevAdminBadge")}
                   </span>
                 </div>
-              </div>
+              </article>
             </div>
           </div>
         </section>
 
-        {/* 4 Portals Section */}
+        {/* 3 Role-Based Portals */}
         <section
           id="portals"
           className="bg-surface-container-lowest border-y border-outline-variant py-section"
         >
-          <div className="max-w-6xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-col gap-gutter-xl">
-            <div className="flex flex-col gap-gutter-xs max-w-2xl">
-              <span className="font-label text-label-sm text-primary-container uppercase">
-                {t("portals.eyebrow")}
-              </span>
+          <div className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-col gap-gutter-lg">
+            <header className="flex flex-col gap-gutter-xs max-w-2xl">
               <h2 className="font-headline text-headline-lg text-on-surface">
-                {t("portals.title")}
+                {t("portalsHeading")}
               </h2>
               <p className="font-body text-body-md text-on-surface-variant">
-                {t("portals.subtitle")}
+                {t("portalsSub")}
               </p>
-            </div>
+            </header>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
-              {portals.map((p) => {
-                const Icon = p.Icon;
-                return (
-                  <div
-                    key={p.key}
-                    className="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md"
-                  >
-                    <div className="flex flex-col gap-gutter-sm">
-                      <div className="flex items-center justify-between gap-gutter-sm">
-                        <div
-                          className={`w-10 h-10 rounded flex items-center justify-center shrink-0 ${p.accent}`}
-                        >
-                          <Icon className="w-5 h-5" aria-hidden={true} />
-                        </div>
-                        <span className="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface-variant">
-                          {p.tag}
-                        </span>
-                      </div>
-                      <h3 className="font-headline text-title-lg text-on-surface">
-                        {p.title}
-                      </h3>
-                      <p className="font-body text-body-md text-on-surface-variant">
-                        {p.desc}
-                      </p>
-                    </div>
-
-                    <Link
-                      href="/demo"
-                      className="inline-flex items-center gap-gutter-xs font-label text-label-lg text-primary-container hover:text-primary transition-colors duration-state-change"
-                    >
-                      <span>{t("portals.tryPortal")}</span>
-                      <ArrowRight
-                        className="w-4 h-4 shrink-0 rtl:rotate-180"
-                        aria-hidden={true}
-                      />
-                    </Link>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* 6 Pillars / Features Section */}
-        <section
-          id="features"
-          className="max-w-6xl mx-auto px-gutter-md lg:px-gutter-lg py-section flex flex-col gap-gutter-xl"
-        >
-          <div className="flex flex-col gap-gutter-xs max-w-2xl">
-            <span className="font-label text-label-sm text-primary-container uppercase">
-              {t("features.eyebrow")}
-            </span>
-            <h2 className="font-headline text-headline-lg text-on-surface">
-              {t("features.title")}
-            </h2>
-            <p className="font-body text-body-md text-on-surface-variant">
-              {t("features.subtitle")}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
-            {features.map((f) => {
-              const Icon = f.Icon;
-              return (
-                <div
-                  key={f.key}
-                  className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm"
-                >
-                  <div className="w-10 h-10 rounded bg-surface-container-low text-primary-container flex items-center justify-center shrink-0">
-                    <Icon className="w-5 h-5" aria-hidden={true} />
-                  </div>
-                  <h3 className="font-headline text-title-lg text-on-surface">
-                    {f.title}
-                  </h3>
-                  <p className="font-body text-body-md text-on-surface-variant">
-                    {f.desc}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+              <article className="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+                <div className="flex flex-col gap-gutter-md">
+                  <header className="flex items-center justify-between gap-gutter-sm">
+                    <h3 className="font-title text-title-lg text-on-surface">
+                      {t("p1Title")}
+                    </h3>
+                    <GraduationCap
+                      className="w-5 h-5 text-primary-container shrink-0"
+                      aria-hidden={true}
+                    />
+                  </header>
+                  <p className="font-body text-body-md text-on-surface-variant text-pretty">
+                    {t("p1Desc")}
                   </p>
                 </div>
-              );
-            })}
+                <ul className="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
+                  <li className="flex items-center gap-gutter-xs font-body text-body-md text-on-surface">
+                    <CheckCircle2
+                      className="w-4 h-4 text-success shrink-0"
+                      aria-hidden={true}
+                    />
+                    <span>{t("p1b1")}</span>
+                  </li>
+                  <li className="flex items-center gap-gutter-xs font-body text-body-md text-on-surface">
+                    <CheckCircle2
+                      className="w-4 h-4 text-success shrink-0"
+                      aria-hidden={true}
+                    />
+                    <span>{t("p1b2")}</span>
+                  </li>
+                  <li className="flex items-center gap-gutter-xs font-body text-body-md text-on-surface">
+                    <CheckCircle2
+                      className="w-4 h-4 text-success shrink-0"
+                      aria-hidden={true}
+                    />
+                    <span>{t("p1b3")}</span>
+                  </li>
+                </ul>
+              </article>
+
+              <article className="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+                <div className="flex flex-col gap-gutter-md">
+                  <header className="flex items-center justify-between gap-gutter-sm">
+                    <h3 className="font-title text-title-lg text-on-surface">
+                      {t("p2Title")}
+                    </h3>
+                    <FilePenLine
+                      className="w-5 h-5 text-primary-container shrink-0"
+                      aria-hidden={true}
+                    />
+                  </header>
+                  <p className="font-body text-body-md text-on-surface-variant text-pretty">
+                    {t("p2Desc")}
+                  </p>
+                </div>
+                <ul className="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
+                  <li className="flex items-center gap-gutter-xs font-body text-body-md text-on-surface">
+                    <CheckCircle2
+                      className="w-4 h-4 text-success shrink-0"
+                      aria-hidden={true}
+                    />
+                    <span>{t("p2b1")}</span>
+                  </li>
+                  <li className="flex items-center gap-gutter-xs font-body text-body-md text-on-surface">
+                    <CheckCircle2
+                      className="w-4 h-4 text-success shrink-0"
+                      aria-hidden={true}
+                    />
+                    <span>{t("p2b2")}</span>
+                  </li>
+                  <li className="flex items-center gap-gutter-xs font-body text-body-md text-on-surface">
+                    <CheckCircle2
+                      className="w-4 h-4 text-success shrink-0"
+                      aria-hidden={true}
+                    />
+                    <span>{t("p2b3")}</span>
+                  </li>
+                </ul>
+              </article>
+
+              <article className="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+                <div className="flex flex-col gap-gutter-md">
+                  <header className="flex items-center justify-between gap-gutter-sm">
+                    <h3 className="font-title text-title-lg text-on-surface">
+                      {t("p3Title")}
+                    </h3>
+                    <UserCog
+                      className="w-5 h-5 text-primary-container shrink-0"
+                      aria-hidden={true}
+                    />
+                  </header>
+                  <p className="font-body text-body-md text-on-surface-variant text-pretty">
+                    {t("p3Desc")}
+                  </p>
+                </div>
+                <ul className="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
+                  <li className="flex items-center gap-gutter-xs font-body text-body-md text-on-surface">
+                    <CheckCircle2
+                      className="w-4 h-4 text-success shrink-0"
+                      aria-hidden={true}
+                    />
+                    <span>{t("p3b1")}</span>
+                  </li>
+                  <li className="flex items-center gap-gutter-xs font-body text-body-md text-on-surface">
+                    <CheckCircle2
+                      className="w-4 h-4 text-success shrink-0"
+                      aria-hidden={true}
+                    />
+                    <span>{t("p3b2")}</span>
+                  </li>
+                  <li className="flex items-center gap-gutter-xs font-body text-body-md text-on-surface">
+                    <CheckCircle2
+                      className="w-4 h-4 text-success shrink-0"
+                      aria-hidden={true}
+                    />
+                    <span>{t("p3b3")}</span>
+                  </li>
+                </ul>
+              </article>
+            </div>
           </div>
         </section>
 
-        {/* Final Sovereignty & Pilot CTA */}
+        {/* Practical Features Section */}
         <section
-          id="sovereignty"
-          className="max-w-6xl mx-auto px-gutter-md lg:px-gutter-lg pb-section"
+          id="standards"
+          className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-section flex flex-col gap-gutter-lg"
         >
-          <div className="rounded-lg bg-primary text-on-primary p-gutter-lg lg:p-gutter-xl flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-lg">
-            <div className="flex flex-col gap-gutter-sm max-w-2xl">
-              <div className="inline-flex items-center gap-gutter-xs text-inverse-primary">
-                <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden={true} />
-                <span className="font-label text-label-sm uppercase">
-                  {t("cta.badge")}
-                </span>
-              </div>
-              <h2 className="font-headline text-headline-lg text-on-primary">
-                {t("cta.title")}
-              </h2>
-              <p className="font-body text-body-lg text-inverse-on-surface">
-                {t("cta.subtitle")}
+          <header className="flex flex-col gap-gutter-xs max-w-2xl">
+            <h2 className="font-headline text-headline-lg text-on-surface">
+              {t("stdHeading")}
+            </h2>
+          </header>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+            <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+              <Users
+                className="w-6 h-6 text-primary-container shrink-0"
+                aria-hidden={true}
+              />
+              <h3 className="font-title text-title-md text-on-surface">
+                {t("std1Title")}
+              </h3>
+              <p className="font-body text-body-md text-on-surface-variant">
+                {t("std1Desc")}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-gutter-sm shrink-0">
-              <Link
-                href="/demo"
-                className="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-surface-container-lowest text-primary hover:bg-surface-container-low transition-colors duration-state-change font-label text-title-md"
-              >
-                <Sparkles className="w-4 h-4 shrink-0" aria-hidden={true} />
-                <span>{t("cta.demoButton")}</span>
-              </Link>
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-md rounded border border-inverse-primary text-on-primary hover:bg-primary-container transition-colors duration-state-change font-label text-title-md"
-              >
-                <span>{t("cta.loginButton")}</span>
-              </Link>
+            <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+              <ClipboardCheck
+                className="w-6 h-6 text-primary-container shrink-0"
+                aria-hidden={true}
+              />
+              <h3 className="font-title text-title-md text-on-surface">
+                {t("std2Title")}
+              </h3>
+              <p className="font-body text-body-md text-on-surface-variant">
+                {t("std2Desc")}
+              </p>
             </div>
+
+            <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+              <Mail
+                className="w-6 h-6 text-primary-container shrink-0"
+                aria-hidden={true}
+              />
+              <h3 className="font-title text-title-md text-on-surface">
+                {t("std3Title")}
+              </h3>
+              <p className="font-body text-body-md text-on-surface-variant">
+                {t("std3Desc")}
+              </p>
+            </div>
+
+            <div className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-xs">
+              <BookOpen
+                className="w-6 h-6 text-primary-container shrink-0"
+                aria-hidden={true}
+              />
+              <h3 className="font-title text-title-md text-on-surface">
+                {t("std4Title")}
+              </h3>
+              <p className="font-body text-body-md text-on-surface-variant">
+                {t("std4Desc")}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Demo CTA Section */}
+        <section
+          id="demo"
+          className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg pb-section"
+        >
+          <div className="bg-primary-container text-on-primary-container rounded-md p-gutter-lg lg:p-gutter-xl flex flex-wrap items-center justify-between gap-gutter-lg">
+            <div className="flex flex-col gap-gutter-xs max-w-xl">
+              <h2 className="font-headline text-headline-lg text-on-primary-container">
+                {t("ctaTitle")}
+              </h2>
+              <p className="font-body text-body-md text-on-primary-container opacity-90">
+                {t("ctaSub")}
+              </p>
+            </div>
+            <a
+              href="mailto:nouibetdhia@gmail.com?subject=Ultranote%20%E2%80%94%20Demande%20de%20pr%C3%A9sentation"
+              className="px-gutter-lg py-gutter-sm rounded bg-surface-container-lowest text-primary-container hover:bg-surface-container-low transition-colors duration-state-change font-label text-label-lg"
+            >
+              {t("ctaBtn")}
+            </a>
           </div>
         </section>
       </main>
 
       {/* Footer */}
       <footer className="bg-surface-container-lowest border-t border-outline-variant py-gutter-lg">
-        <div className="max-w-6xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm text-on-surface-variant">
-          <div className="flex items-center gap-gutter-xs">
-            <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden={true} />
-            <span className="font-label text-label-sm">
-              {tAuth("sovereignNotice")}
+        <div className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+          <div className="flex items-center gap-gutter-sm">
+            <span className="font-title text-title-md text-on-surface">
+              Ultranote
+            </span>
+            <span className="font-body text-body-md text-on-surface-variant">
+              {t("footerTag")}
             </span>
           </div>
-          <span className="font-mono text-label-sm">
-            © 2026 {tApp("name")}
-          </span>
+          <a
+            href="mailto:nouibetdhia@gmail.com"
+            className="font-mono text-label-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change"
+          >
+            nouibetdhia@gmail.com
+          </a>
         </div>
       </footer>
     </div>
