@@ -1,10 +1,11 @@
-import fs from "node:fs";
-import path from "node:path";
-import dotenv from "dotenv";
 import { NextRequest } from "next/server";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-vi.hoisted(() => {
+await vi.hoisted(async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const dotenv = await import("dotenv");
+
   const envTestPath = path.resolve(process.cwd(), ".env.test");
   if (!process.env.DATABASE_URL && fs.existsSync(envTestPath)) {
     dotenv.config({ path: envTestPath });
