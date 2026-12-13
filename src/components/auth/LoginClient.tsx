@@ -15,7 +15,7 @@ interface LoginClientProps {
 function getPortalRoute(role: SessionUser["role"]): string {
   switch (role) {
     case "ADMIN":
-      return "/admin/accounts";
+      return "/admin";
     case "TEACHER":
       return "/teacher";
     case "PARENT":

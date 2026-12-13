@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   Award,
@@ -8,6 +8,7 @@ import {
   BookOpen,
   CalendarDays,
   CalendarX2,
+  CheckCheck,
   CheckSquare,
   ChevronDown,
   ClipboardList,
@@ -15,6 +16,7 @@ import {
   GraduationCap,
   LayoutDashboard,
   Lock,
+  LogOut,
   Mail,
   Menu,
   Users,
@@ -103,6 +105,7 @@ export function AppShell({
   const tTrimesters = useTranslations("trimesters");
   const tLang = useTranslations("language");
   const tCommon = useTranslations("common");
+  const tNotif = useTranslations("notifications");
 
   const pathname = usePathname();
   const router = useRouter();
@@ -110,6 +113,13 @@ export function AppShell({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [localNotifications, setLocalNotifications] =
+    useState<AppShellNotification[]>(notifications);
+  const [markingNotifications, setMarkingNotifications] = useState(false);
+
+  useEffect(() => {
+    setLocalNotifications(notifications);
+  }, [notifications]);
 
   const portalSubtitle = useMemo(() => {
     if (role === "ADMIN" && adminType) {
@@ -280,9 +290,78 @@ export function AppShell({
   );
 
   const unreadNotificationsCount = useMemo(
-    () => notifications.filter((n) => n.readAt === null).length,
-    [notifications]
+    () => localNotifications.filter((n) => n.readAt === null).length,
+    [localNotifications]
   );
+
+  const formatNotificationTitle = (notif: AppShellNotification): string => {
+    const termRaw = String(notif.payload?.term ?? "");
+    const localizedTerm =
+      termRaw === "T1" || termRaw === "T2" || termRaw === "T3"
+        ? tTrimesters(termRaw)
+        : termRaw;
+
+    switch (notif.titleKey) {
+      case "notifications.termClosed":
+        return tNotif("termClosed", { term: localizedTerm });
+      case "notifications.termOpened":
+        return tNotif("termOpened", { term: localizedTerm });
+      case "notifications.resultsPublished":
+        return tNotif("resultsPublished", { term: localizedTerm });
+      case "notifications.classTransferred":
+        return tNotif("classTransferred", {
+          toClassName: String(notif.payload?.toClassName ?? ""),
+        });
+      case "notifications.absenceJustified":
+        return tNotif("absenceJustified");
+      default:
+        return notif.titleKey;
+    }
+  };
+
+  const handleMarkNotificationRead = async (id: string) => {
+    const target = localNotifications.find((n) => n.id === id);
+    if (!target || target.readAt !== null) return;
+    const optimisticTime = new Date().toISOString();
+    setLocalNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, readAt: optimisticTime } : n))
+    );
+    try {
+      await fetch("/api/v1/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+    } catch {
+      // Keep optimistic UI state on transient failure
+    }
+  };
+
+  const handleMarkAllNotificationsRead = async () => {
+    if (unreadNotificationsCount === 0 || markingNotifications) return;
+    setMarkingNotifications(true);
+    const optimisticTime = new Date().toISOString();
+    setLocalNotifications((prev) =>
+      prev.map((n) => (n.readAt === null ? { ...n, readAt: optimisticTime } : n))
+    );
+    try {
+      await fetch("/api/v1/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ markAll: true }),
+      });
+    } finally {
+      setMarkingNotifications(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await fetch("/api/v1/auth/logout", { method: "POST" });
+    } finally {
+      router.replace("/login", { locale });
+    }
+  };
 
   const mailHref = `${getBasePortalPath(role)}/messages`;
 
@@ -493,35 +572,72 @@ export function AppShell({
 
               {notificationsOpen && (
                 <div className="absolute end-0 mt-gutter-sm w-80 rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-md z-40">
-                  <div className="flex items-center justify-between pb-gutter-sm border-b border-outline-variant">
+                  <div className="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-outline-variant">
                     <span className="font-title text-title-md text-on-surface">
                       {tCommon("notifications")}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => setNotificationsOpen(false)}
-                      aria-label={tCommon("close")}
-                      className="text-on-surface-variant hover:text-on-surface"
-                    >
-                      <X className="w-4 h-4" aria-hidden={true} />
-                    </button>
+                    <div className="flex items-center gap-gutter-xs">
+                      {unreadNotificationsCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleMarkAllNotificationsRead}
+                          disabled={markingNotifications}
+                          className="inline-flex items-center gap-gutter-xs px-gutter-xs py-0.5 rounded text-primary-container hover:bg-surface-container-low font-label text-label-sm transition-colors duration-state-change"
+                        >
+                          <CheckCheck className="w-3.5 h-3.5" aria-hidden={true} />
+                          <span>{tCommon("markAllRead")}</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setNotificationsOpen(false)}
+                        aria-label={tCommon("close")}
+                        className="text-on-surface-variant hover:text-on-surface"
+                      >
+                        <X className="w-4 h-4" aria-hidden={true} />
+                      </button>
+                    </div>
                   </div>
-                  {notifications.length === 0 ? (
+                  {localNotifications.length === 0 ? (
                     <p className="py-gutter-md font-body text-body-md text-on-surface-variant">
                       {tCommon("noNotifications")}
                     </p>
                   ) : (
-                    <ul className="divide-y divide-outline-variant max-h-64 overflow-y-auto">
-                      {notifications.map((notif) => (
-                        <li key={notif.id} className="py-gutter-sm flex flex-col gap-gutter-xs">
-                          <span className="font-title text-title-md text-on-surface">
-                            {notif.titleKey}
-                          </span>
-                          <span className="font-label text-label-sm text-on-surface-variant tabular-nums">
-                            {notif.createdAt}
-                          </span>
-                        </li>
-                      ))}
+                    <ul className="divide-y divide-outline-variant max-h-72 overflow-y-auto">
+                      {localNotifications.map((notif) => {
+                        const unread = notif.readAt === null;
+                        return (
+                          <li key={notif.id} className="py-gutter-sm">
+                            <button
+                              type="button"
+                              onClick={() => handleMarkNotificationRead(notif.id)}
+                              className={`w-full text-start flex flex-col gap-gutter-xs rounded px-gutter-xs py-gutter-xs transition-colors duration-state-change ${
+                                unread
+                                  ? "bg-surface-container-low hover:bg-surface-container"
+                                  : "hover:bg-surface-container-low"
+                              }`}
+                            >
+                              <div className="flex items-start justify-between gap-gutter-xs">
+                                <span className="font-title text-title-md text-on-surface">
+                                  {formatNotificationTitle(notif)}
+                                </span>
+                                {unread && (
+                                  <span
+                                    aria-hidden={true}
+                                    className="mt-1.5 w-2 h-2 rounded-full bg-primary-container shrink-0"
+                                  />
+                                )}
+                              </div>
+                              <span className="font-label text-label-sm text-on-surface-variant tabular-nums">
+                                {new Date(notif.createdAt).toLocaleDateString(
+                                  locale === "ar" ? "ar-DZ" : locale === "en" ? "en-GB" : "fr-FR",
+                                  { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }
+                                )}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
                     </ul>
                   )}
                 </div>
@@ -579,9 +695,17 @@ export function AppShell({
                   <span className="font-mono text-label-sm text-on-surface-variant truncate">
                     {user.identifier}
                   </span>
-                  <span className="font-label text-label-sm text-primary-container">
+                  <span className="font-label text-label-sm text-primary-container pb-gutter-xs border-b border-outline-variant">
                     {portalSubtitle}
                   </span>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="mt-gutter-xs inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-error hover:bg-error-container hover:text-on-error-container font-label text-label-lg transition-colors duration-state-change"
+                  >
+                    <LogOut className="w-4 h-4 shrink-0" aria-hidden={true} />
+                    <span>{tCommon("signOut")}</span>
+                  </button>
                 </div>
               )}
             </div>
@@ -612,19 +736,84 @@ export function AppShell({
 
             <div className="flex items-center gap-gutter-xs shrink-0">
               {renderLanguageSwitcher(true)}
-              <button
-                type="button"
-                aria-label={tCommon("notifications")}
-                onClick={() => setNotificationsOpen((prev) => !prev)}
-                className="relative w-9 h-9 rounded bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface-variant"
-              >
-                <Bell className="w-4 h-4" aria-hidden={true} />
-                {unreadNotificationsCount > 0 && (
-                  <span className="absolute -top-1 -end-1 w-4 h-4 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm flex items-center justify-center tabular-nums">
-                    {unreadNotificationsCount}
-                  </span>
+              <div className="relative">
+                <button
+                  type="button"
+                  aria-label={tCommon("notifications")}
+                  aria-expanded={notificationsOpen}
+                  onClick={() => setNotificationsOpen((prev) => !prev)}
+                  className="relative w-9 h-9 rounded bg-surface-container-low border border-outline-variant flex items-center justify-center text-on-surface-variant"
+                >
+                  <Bell className="w-4 h-4" aria-hidden={true} />
+                  {unreadNotificationsCount > 0 && (
+                    <span className="absolute -top-1 -end-1 w-4 h-4 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm flex items-center justify-center tabular-nums">
+                      {unreadNotificationsCount}
+                    </span>
+                  )}
+                </button>
+                {notificationsOpen && (
+                  <div className="absolute end-0 mt-gutter-sm w-72 max-w-[calc(100vw-2rem)] rounded-md bg-surface-container-lowest border border-outline-variant p-gutter-md z-40">
+                    <div className="flex items-center justify-between gap-gutter-xs pb-gutter-sm border-b border-outline-variant">
+                      <span className="font-title text-title-md text-on-surface">
+                        {tCommon("notifications")}
+                      </span>
+                      <div className="flex items-center gap-gutter-xs">
+                        {unreadNotificationsCount > 0 && (
+                          <button
+                            type="button"
+                            onClick={handleMarkAllNotificationsRead}
+                            disabled={markingNotifications}
+                            className="inline-flex items-center gap-gutter-xs px-gutter-xs py-0.5 rounded text-primary-container hover:bg-surface-container-low font-label text-label-sm"
+                          >
+                            <CheckCheck className="w-3.5 h-3.5" aria-hidden={true} />
+                            <span>{tCommon("markAllRead")}</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setNotificationsOpen(false)}
+                          aria-label={tCommon("close")}
+                          className="text-on-surface-variant hover:text-on-surface"
+                        >
+                          <X className="w-4 h-4" aria-hidden={true} />
+                        </button>
+                      </div>
+                    </div>
+                    {localNotifications.length === 0 ? (
+                      <p className="py-gutter-md font-body text-body-md text-on-surface-variant">
+                        {tCommon("noNotifications")}
+                      </p>
+                    ) : (
+                      <ul className="divide-y divide-outline-variant max-h-64 overflow-y-auto">
+                        {localNotifications.map((notif) => {
+                          const unread = notif.readAt === null;
+                          return (
+                            <li key={notif.id} className="py-gutter-xs">
+                              <button
+                                type="button"
+                                onClick={() => handleMarkNotificationRead(notif.id)}
+                                className={`w-full text-start flex flex-col gap-gutter-xs rounded px-gutter-xs py-gutter-xs ${
+                                  unread ? "bg-surface-container-low" : ""
+                                }`}
+                              >
+                                <span className="font-title text-title-md text-on-surface">
+                                  {formatNotificationTitle(notif)}
+                                </span>
+                                <span className="font-label text-label-sm text-on-surface-variant tabular-nums">
+                                  {new Date(notif.createdAt).toLocaleDateString(
+                                    locale === "ar" ? "ar-DZ" : locale === "en" ? "en-GB" : "fr-FR",
+                                    { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }
+                                  )}
+                                </span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </div>
                 )}
-              </button>
+              </div>
               <span
                 aria-label={user.fullName}
                 className="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-sm shrink-0"
@@ -720,6 +909,14 @@ export function AppShell({
               <span className="font-mono text-label-sm text-on-surface-variant truncate">
                 {user.identifier}
               </span>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="mt-gutter-xs inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-error hover:bg-error-container hover:text-on-error-container font-label text-label-lg"
+              >
+                <LogOut className="w-4 h-4 shrink-0" aria-hidden={true} />
+                <span>{tCommon("signOut")}</span>
+              </button>
             </div>
           </aside>
         </div>

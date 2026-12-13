@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import type { AdminType, Role } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getSession, normalizeLocale, type SessionUser } from "@/lib/auth/session";
+import { getReadableClassIdsForUser } from "@/lib/messaging/policy";
 import type { AppShellNotification, TermSummary } from "@/components/layout/AppShell";
 import type { Locale } from "@/i18n/request";
 
@@ -22,7 +23,7 @@ export interface PortalServerContext {
 function getRolePortalPath(role: Role): string {
   switch (role) {
     case "ADMIN":
-      return "/admin/accounts";
+      return "/admin";
     case "TEACHER":
       return "/teacher";
     case "PARENT":
@@ -91,6 +92,12 @@ export async function loadPortalContext(
     redirect(`/${locale}/login`);
   }
 
+  const readableClassIds = await getReadableClassIdsForUser({
+    id: dbUser.id,
+    schoolId: school.id,
+    role: dbUser.role,
+  });
+
   const [terms, unreadMailCount, notificationsRaw] = await Promise.all([
     prisma.term.findMany({
       where: {
@@ -103,8 +110,25 @@ export async function loadPortalContext(
     prisma.message.count({
       where: {
         schoolId: school.id,
-        recipientId: dbUser.id,
-        readAt: null,
+        OR: [
+          {
+            recipientId: dbUser.id,
+            readAt: null,
+          },
+          ...(readableClassIds.length > 0
+            ? [
+                {
+                  classId: { in: readableClassIds },
+                  senderId: { not: dbUser.id },
+                  reads: {
+                    none: {
+                      userId: dbUser.id,
+                    },
+                  },
+                },
+              ]
+            : []),
+        ],
       },
     }),
     prisma.notification.findMany({
@@ -113,7 +137,7 @@ export async function loadPortalContext(
         targetUserId: dbUser.id,
       },
       orderBy: { createdAt: "desc" },
-      take: 5,
+      take: 20,
       select: {
         id: true,
         titleKey: true,
