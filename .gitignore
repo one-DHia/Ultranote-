@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js & build outputs
+.next/
+out/
+build/
+dist/
+coverage/
+
+# Environment variables (never commit real secrets)
+.env
+.env.*
+!.env.example
+!.env.test.example
+
+# Database backups & local dumps (Algerian data sovereignty - never commit!)
+backups/
+*.sql
+*.sql.gz
+*.dump
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
