@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import type { AttendanceRole, AttendanceStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
-import { parseJsonBodyNoUploads } from "@/lib/api/guards";
+import { parseJsonBodyNoUploads, withP2002Retry } from "@/lib/api/guards";
 import { ApiError, jsonError, requireSession } from "@/lib/auth/rbac";
 
 const ATTENDANCE_INCLUDE = {
@@ -503,31 +503,33 @@ export async function POST(req: Request) {
         );
       }
 
-      const attendances = await prisma.$transaction(
-        entries.map((entry) =>
-          prisma.attendance.upsert({
-            where: {
-              targetUserId_scheduleSlotId_date: {
+      const attendances = await withP2002Retry(() =>
+        prisma.$transaction(
+          entries.map((entry) =>
+            prisma.attendance.upsert({
+              where: {
+                targetUserId_scheduleSlotId_date: {
+                  targetUserId: entry.targetUserId,
+                  scheduleSlotId: scheduleSlot.id,
+                  date: normalizedDate,
+                },
+              },
+              update: {
+                status: entry.status,
+                recordedById: session.id,
+              },
+              create: {
+                schoolId: session.schoolId,
                 targetUserId: entry.targetUserId,
+                role: "STUDENT",
                 scheduleSlotId: scheduleSlot.id,
                 date: normalizedDate,
+                status: entry.status,
+                recordedById: session.id,
               },
-            },
-            update: {
-              status: entry.status,
-              recordedById: session.id,
-            },
-            create: {
-              schoolId: session.schoolId,
-              targetUserId: entry.targetUserId,
-              role: "STUDENT",
-              scheduleSlotId: scheduleSlot.id,
-              date: normalizedDate,
-              status: entry.status,
-              recordedById: session.id,
-            },
-            include: ATTENDANCE_INCLUDE,
-          })
+              include: ATTENDANCE_INCLUDE,
+            })
+          )
         )
       );
 
@@ -637,44 +639,46 @@ export async function POST(req: Request) {
       }
     }
 
-    const attendances = await prisma.$transaction(
-      entries.map((entry) =>
-        scheduleSlotId
-          ? prisma.attendance.upsert({
-              where: {
-                targetUserId_scheduleSlotId_date: {
+    const attendances = await withP2002Retry(() =>
+      prisma.$transaction(
+        entries.map((entry) =>
+          scheduleSlotId
+            ? prisma.attendance.upsert({
+                where: {
+                  targetUserId_scheduleSlotId_date: {
+                    targetUserId: entry.targetUserId,
+                    scheduleSlotId,
+                    date: normalizedDate,
+                  },
+                },
+                update: {
+                  status: entry.status,
+                  recordedById: session.id,
+                },
+                create: {
+                  schoolId: session.schoolId,
                   targetUserId: entry.targetUserId,
+                  role: targetRole,
                   scheduleSlotId,
                   date: normalizedDate,
+                  status: entry.status,
+                  recordedById: session.id,
                 },
-              },
-              update: {
-                status: entry.status,
-                recordedById: session.id,
-              },
-              create: {
-                schoolId: session.schoolId,
-                targetUserId: entry.targetUserId,
-                role: targetRole,
-                scheduleSlotId,
-                date: normalizedDate,
-                status: entry.status,
-                recordedById: session.id,
-              },
-              include: ATTENDANCE_INCLUDE,
-            })
-          : prisma.attendance.create({
-              data: {
-                schoolId: session.schoolId,
-                targetUserId: entry.targetUserId,
-                role: targetRole,
-                scheduleSlotId: null,
-                date: normalizedDate,
-                status: entry.status,
-                recordedById: session.id,
-              },
-              include: ATTENDANCE_INCLUDE,
-            })
+                include: ATTENDANCE_INCLUDE,
+              })
+            : prisma.attendance.create({
+                data: {
+                  schoolId: session.schoolId,
+                  targetUserId: entry.targetUserId,
+                  role: targetRole,
+                  scheduleSlotId: null,
+                  date: normalizedDate,
+                  status: entry.status,
+                  recordedById: session.id,
+                },
+                include: ATTENDANCE_INCLUDE,
+              })
+        )
       )
     );
 

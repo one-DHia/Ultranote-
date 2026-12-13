@@ -18,7 +18,7 @@ export default async function TeacherDashboardPage({
   const { locale } = await params;
   const ctx = await loadPortalContext(locale, ["TEACHER"]);
 
-  const [classSubjectsRaw, scheduleSlotsRaw, homeworkCount, activeTermRecord] =
+  const [classSubjectsRaw, scheduleSlotsRaw, homeworkCount, terms] =
     await Promise.all([
       prisma.classSubject.findMany({
         where: {
@@ -94,29 +94,42 @@ export default async function TeacherDashboardPage({
           },
         },
       }),
-      prisma.term.findUnique({
+      prisma.term.findMany({
         where: {
-          schoolId_academicYear_code: {
-            schoolId: ctx.school.id,
-            academicYear: ctx.school.academicYear,
-            code: ctx.activeTerm,
-          },
+          schoolId: ctx.school.id,
+          academicYear: ctx.school.academicYear,
         },
-        select: { id: true },
+        select: { id: true, code: true },
       }),
     ]);
 
-  const evaluationsCount = activeTermRecord
-    ? await prisma.evaluation.count({
-        where: {
-          termId: activeTermRecord.id,
-          classSubject: {
-            teacherId: ctx.session.id,
-            class: { schoolId: ctx.school.id },
+  const evalCountsRaw =
+    terms.length > 0
+      ? await prisma.evaluation.groupBy({
+          by: ["termId"],
+          where: {
+            termId: { in: terms.map((termRow) => termRow.id) },
+            classSubject: {
+              teacherId: ctx.session.id,
+              class: { schoolId: ctx.school.id },
+            },
           },
-        },
-      })
-    : 0;
+          _count: { _all: true },
+        })
+      : [];
+
+  const termCodeById = new Map(terms.map((termRow) => [termRow.id, termRow.code]));
+  const evaluationsCountByTerm: Record<"T1" | "T2" | "T3", number> = {
+    T1: 0,
+    T2: 0,
+    T3: 0,
+  };
+  for (const row of evalCountsRaw) {
+    const code = termCodeById.get(row.termId);
+    if (code) {
+      evaluationsCountByTerm[code] = row._count._all;
+    }
+  }
 
   const classSubjects: TeacherAssignedClassSubject[] = classSubjectsRaw.map(
     (cs) => ({
@@ -147,7 +160,7 @@ export default async function TeacherDashboardPage({
       classSubjects={classSubjects}
       scheduleSlots={scheduleSlots}
       homeworkCount={homeworkCount}
-      evaluationsCount={evaluationsCount}
+      evaluationsCountByTerm={evaluationsCountByTerm}
     />
   );
 }

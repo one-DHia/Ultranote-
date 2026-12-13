@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { parseJsonBodyNoUploads } from "@/lib/api/guards";
+import { parseJsonBodyNoUploads, withP2002Retry } from "@/lib/api/guards";
 import { ApiError, jsonError, requireSession } from "@/lib/auth/rbac";
 import { assertTermAccessible } from "@/lib/terms/guard";
 import { buildStudentTermDossier } from "@/lib/grades/dossier";
@@ -530,29 +530,31 @@ async function handleUpsertGrades(req: Request) {
       );
     }
 
-    const grades = await prisma.$transaction(
-      body.entries.map((entry) =>
-        prisma.grade.upsert({
-          where: {
-            evaluationId_studentId: {
+    const grades = await withP2002Retry(() =>
+      prisma.$transaction(
+        body.entries.map((entry) =>
+          prisma.grade.upsert({
+            where: {
+              evaluationId_studentId: {
+                evaluationId: evaluation.id,
+                studentId: entry.studentId,
+              },
+            },
+            update: {
+              score: entry.isAbsent ? null : entry.score,
+              isAbsent: entry.isAbsent,
+              comment: entry.comment ?? null,
+            },
+            create: {
               evaluationId: evaluation.id,
               studentId: entry.studentId,
+              score: entry.isAbsent ? null : entry.score,
+              isAbsent: entry.isAbsent,
+              comment: entry.comment ?? null,
             },
-          },
-          update: {
-            score: entry.isAbsent ? null : entry.score,
-            isAbsent: entry.isAbsent,
-            comment: entry.comment ?? null,
-          },
-          create: {
-            evaluationId: evaluation.id,
-            studentId: entry.studentId,
-            score: entry.isAbsent ? null : entry.score,
-            isAbsent: entry.isAbsent,
-            comment: entry.comment ?? null,
-          },
-          include: GRADE_INCLUDE,
-        })
+            include: GRADE_INCLUDE,
+          })
+        )
       )
     );
 

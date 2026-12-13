@@ -228,13 +228,13 @@ export function TeacherGradesClient({
         const gradesData = await gradesRes.json();
 
         if (!evalRes.ok) {
-          setErrorMsg(evalData?.error?.message ?? "Failed to load evaluations");
+          setErrorMsg(evalData?.error?.message ?? t("loadEvaluationsFailed"));
           setEvaluations([]);
           setSelectedEvalId("");
           return;
         }
         if (!gradesRes.ok) {
-          setErrorMsg(gradesData?.error?.message ?? "Failed to load grades");
+          setErrorMsg(gradesData?.error?.message ?? t("loadGradesFailed"));
           return;
         }
 
@@ -249,12 +249,12 @@ export function TeacherGradesClient({
             : nextEvals[0]?.id ?? "";
         setSelectedEvalId(resolvedEvalId);
       } catch {
-        setErrorMsg("Network error");
+        setErrorMsg(tCommon("networkError"));
       } finally {
         setLoading(false);
       }
     },
-    []
+    [t, tCommon]
   );
 
   const handleTermChange = async (nextTerm: TermCode) => {
@@ -293,7 +293,7 @@ export function TeacherGradesClient({
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data?.error?.message ?? "Unable to create evaluation");
+        setErrorMsg(data?.error?.message ?? t("createEvalFailed"));
         return;
       }
 
@@ -308,7 +308,7 @@ export function TeacherGradesClient({
         data.evaluation?.id
       );
     } catch {
-      setErrorMsg("Network error");
+      setErrorMsg(tCommon("networkError"));
     } finally {
       setCreatingEval(false);
     }
@@ -326,13 +326,13 @@ export function TeacherGradesClient({
       );
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data?.error?.message ?? "Unable to delete evaluation");
+        setErrorMsg(data?.error?.message ?? t("deleteEvalFailed"));
         return;
       }
       setFeedback(t("evalDeleted"));
       await loadTermAndClassSubjectData(selectedTerm, selectedClassSubjectId);
     } catch {
-      setErrorMsg("Network error");
+      setErrorMsg(tCommon("networkError"));
     }
   };
 
@@ -398,7 +398,7 @@ export function TeacherGradesClient({
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data?.error?.message ?? "Unable to save grades");
+        setErrorMsg(data?.error?.message ?? t("saveGradesFailed"));
         return;
       }
       setFeedback(t("gradesSaved"));
@@ -408,7 +408,7 @@ export function TeacherGradesClient({
         selectedEvaluation.id
       );
     } catch {
-      setErrorMsg("Network error");
+      setErrorMsg(tCommon("networkError"));
     } finally {
       setSaving(false);
     }

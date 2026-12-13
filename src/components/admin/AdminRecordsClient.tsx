@@ -83,7 +83,7 @@ export function AdminRecordsClient({
         );
         const data = await res.json();
         if (!res.ok) {
-          setErrorMsg(data?.error?.message ?? "Unable to load student dossier");
+          setErrorMsg(data?.error?.message ?? t("unableToLoadDossier"));
           return;
         }
         setDossier({
@@ -93,12 +93,12 @@ export function AdminRecordsClient({
           generalAverage: data.generalAverage ?? null,
         });
       } catch {
-        setErrorMsg("Network error");
+        setErrorMsg(tCommon("networkError"));
       } finally {
         setLoading(false);
       }
     },
-    []
+    [t, tCommon]
   );
 
   const handleTermChange = async (nextTerm: TermCode) => {
@@ -329,9 +329,14 @@ export function AdminRecordsClient({
                                 key={g.id}
                                 className="px-gutter-sm py-gutter-xs rounded border border-outline-variant bg-surface-container-low flex flex-col gap-0.5"
                               >
-                                <span className="font-label text-label-sm text-on-surface">
-                                  {g.title} (×{g.coefficient})
-                                </span>
+                                <div className="flex items-center gap-gutter-xs">
+                                  <span className="font-label text-label-sm text-on-surface">
+                                    {g.title}
+                                  </span>
+                                  <span className="font-mono text-label-sm text-on-surface-variant tabular-nums">
+                                    (×{g.coefficient})
+                                  </span>
+                                </div>
                                 {g.isAbsent ? (
                                   <span className="px-gutter-xs py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums">
                                     {dossier.term.status === "CLOSED"

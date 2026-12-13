@@ -65,7 +65,7 @@ interface TeacherDashboardClientProps {
   classSubjects: TeacherAssignedClassSubject[];
   scheduleSlots: TeacherScheduleSlotItem[];
   homeworkCount: number;
-  evaluationsCount: number;
+  evaluationsCountByTerm: Record<"T1" | "T2" | "T3", number>;
 }
 
 export function TeacherDashboardClient({
@@ -80,13 +80,14 @@ export function TeacherDashboardClient({
   classSubjects,
   scheduleSlots,
   homeworkCount,
-  evaluationsCount,
+  evaluationsCountByTerm,
 }: TeacherDashboardClientProps) {
   const t = useTranslations("dashboard");
   const tTrimesters = useTranslations("trimesters");
   const tSchedule = useTranslations("schedule");
 
   const [selectedTerm, setSelectedTerm] = useState<TermCode>(activeTerm);
+  const evaluationsCount = evaluationsCountByTerm[selectedTerm] ?? 0;
 
   const initials =
     `${sessionUser.firstName.charAt(0)}${sessionUser.lastName.charAt(0)}`.toUpperCase();

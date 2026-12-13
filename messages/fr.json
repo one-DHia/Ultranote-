@@ -58,7 +58,9 @@
     "empty": "Aucune donnée disponible",
     "signOut": "Se déconnecter",
     "changePassword": "Changer le mot de passe",
-    "markAllRead": "Tout marquer comme lu"
+    "markAllRead": "Tout marquer comme lu",
+    "networkError": "Erreur réseau",
+    "genericError": "Une erreur est survenue"
   },
   "notifications": {
     "termClosed": "Le trimestre {term} est clôturé",
@@ -153,7 +155,10 @@
     "statusTempPwd": "MDP temporaire",
     "resetPwd": "Réinit. MDP",
     "printCardsTitle": "Cartes d'identifiants imprimables",
-    "printNow": "Lancer l'impression"
+    "printNow": "Lancer l'impression",
+    "createError": "Impossible de créer le compte.",
+    "csvImportFailed": "Échec de l'import CSV.",
+    "linkFailed": "Échec de la liaison parent-élève."
   },
   "adminClasses": {
     "pageTitle": "Classes & Matières",
@@ -198,7 +203,11 @@
     "transferSubmit": "Confirmer le transfert",
     "transferring": "Transfert en cours...",
     "transferSuccess": "Élève transféré avec succès. Toutes les notes existantes sont préservées.",
-    "noStudentsAvailable": "Aucun élève disponible pour le transfert."
+    "noStudentsAvailable": "Aucun élève disponible pour le transfert.",
+    "transferFailed": "Impossible de transférer l'élève.",
+    "createClassFailed": "Impossible de créer la classe.",
+    "createSubjectFailed": "Impossible de créer la matière.",
+    "assignFailed": "Impossible d'affecter la matière."
   },
   "schedule": {
     "pageTitle": "Emploi du temps",
@@ -305,6 +314,13 @@
     "selectStudentLabel": "Élève",
     "readOnlyNotice": "Consultation en lecture seule — seule l'équipe enseignante saisit les notes.",
     "transferredFrom": "Acquis en {className}",
+    "unableToLoadDossier": "Impossible de charger le dossier de l'élève.",
+    "unableToLoadGrades": "Impossible de charger les notes.",
+    "loadEvaluationsFailed": "Échec du chargement des évaluations.",
+    "loadGradesFailed": "Échec du chargement des notes.",
+    "createEvalFailed": "Impossible de créer l'évaluation.",
+    "deleteEvalFailed": "Impossible de supprimer l'évaluation.",
+    "saveGradesFailed": "Impossible d'enregistrer les notes.",
     "types": {
       "HOMEWORK": "Devoir",
       "TEST": "Contrôle",

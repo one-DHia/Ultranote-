@@ -222,14 +222,14 @@ export function AdminClassesClient({
       );
       const data = await res.json();
       if (!res.ok) {
-        setTransferError(data?.error?.message ?? "Error transferring student");
+        setTransferError(data?.error?.message ?? t("transferFailed"));
         return;
       }
       setTransferModalOpen(false);
       setFeedback(t("transferSuccess"));
       await refreshData();
     } catch {
-      setTransferError("Network error");
+      setTransferError(tCommon("networkError"));
     } finally {
       setTransferring(false);
     }
@@ -263,7 +263,7 @@ export function AdminClassesClient({
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data?.error?.message ?? "Error creating class");
+        setErrorMsg(data?.error?.message ?? t("createClassFailed"));
         return;
       }
       setClassName("");
@@ -271,7 +271,7 @@ export function AdminClassesClient({
       setFeedback(t("savedSuccess"));
       await refreshData();
     } catch {
-      setErrorMsg("Network error");
+      setErrorMsg(tCommon("networkError"));
     } finally {
       setSavingClass(false);
     }
@@ -297,7 +297,7 @@ export function AdminClassesClient({
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data?.error?.message ?? "Error creating subject");
+        setErrorMsg(data?.error?.message ?? t("createSubjectFailed"));
         return;
       }
       setNameFr("");
@@ -307,7 +307,7 @@ export function AdminClassesClient({
       setFeedback(t("savedSuccess"));
       await refreshData();
     } catch {
-      setErrorMsg("Network error");
+      setErrorMsg(tCommon("networkError"));
     } finally {
       setSavingSubject(false);
     }
@@ -333,13 +333,13 @@ export function AdminClassesClient({
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data?.error?.message ?? "Error assigning subject");
+        setErrorMsg(data?.error?.message ?? t("assignFailed"));
         return;
       }
       setFeedback(t("savedSuccess"));
       await refreshData();
     } catch {
-      setErrorMsg("Network error");
+      setErrorMsg(tCommon("networkError"));
     } finally {
       setSavingAssignment(false);
     }

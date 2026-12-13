@@ -86,7 +86,7 @@ export function StudentGradesClient({
         const res = await fetch(`/api/v1/grades?${params.toString()}`);
         const data = await res.json();
         if (!res.ok) {
-          setErrorMsg(data?.error?.message ?? "Unable to load grades");
+          setErrorMsg(data?.error?.message ?? t("unableToLoadGrades"));
           return;
         }
         setDossier({
@@ -96,12 +96,12 @@ export function StudentGradesClient({
           generalAverage: data.generalAverage ?? null,
         });
       } catch {
-        setErrorMsg("Network error");
+        setErrorMsg(tCommon("networkError"));
       } finally {
         setLoading(false);
       }
     },
-    [role]
+    [role, t, tCommon]
   );
 
   const handleTermChange = async (nextTerm: TermCode) => {

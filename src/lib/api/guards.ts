@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { Prisma } from "@prisma/client";
 import { ApiError } from "@/lib/auth/rbac";
 
 const FORBIDDEN_UPLOAD_KEYS = new Set([
@@ -44,6 +45,55 @@ function findForbiddenUploadKey(value: unknown): string | null {
   }
 
   return null;
+}
+
+export async function assertNoOptionalJsonUploads(req: Request): Promise<void> {
+  assertNoBinaryContentType(req);
+
+  const raw = await req.text();
+  if (raw.trim().length === 0) {
+    return;
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new ApiError(400, "INVALID_JSON", "Malformed JSON request body");
+  }
+
+  const forbiddenField = findForbiddenUploadKey(parsed);
+  if (forbiddenField) {
+    throw new ApiError(
+      400,
+      "UPLOADS_DISABLED_V1",
+      "Document and file uploads are not supported in V1",
+      { field: forbiddenField }
+    );
+  }
+}
+
+export async function withP2002Retry<T>(
+  operation: () => Promise<T>,
+  maxRetries = 3
+): Promise<T> {
+  let attempt = 0;
+  while (true) {
+    try {
+      return await operation();
+    } catch (err) {
+      const isUniqueViolation =
+        err instanceof Prisma.PrismaClientKnownRequestError &&
+        err.code === "P2002";
+      if (!isUniqueViolation || attempt >= maxRetries) {
+        throw err;
+      }
+      attempt += 1;
+      await new Promise((resolve) =>
+        setTimeout(resolve, 5 + Math.floor(Math.random() * 15))
+      );
+    }
+  }
 }
 
 export async function parseJsonBodyNoUploads<T>(
