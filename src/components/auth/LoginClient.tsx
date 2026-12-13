@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
-import { GraduationCap, KeyRound, Lock, ShieldCheck } from "lucide-react";
-import { usePathname, useRouter } from "@/i18n/routing";
+import { GraduationCap, KeyRound, Lock, ShieldCheck, Sparkles } from "lucide-react";
+import { Link, usePathname, useRouter } from "@/i18n/routing";
 import { LOCALES, type Locale } from "@/i18n/request";
 import type { SessionUser } from "@/lib/auth/session";
 
@@ -245,6 +245,21 @@ export function LoginClient({ locale, initialUser }: LoginClientProps) {
                 {loading ? tAuth("signingIn") : tAuth("signInButton")}
               </button>
             </form>
+
+            {process.env.NEXT_PUBLIC_DEMO_MODE !== "false" && (
+              <div className="pt-gutter-md border-t border-outline-variant flex flex-col gap-gutter-sm">
+                <p className="font-label text-label-sm text-on-surface-variant text-center">
+                  {tAuth("demoHint")}
+                </p>
+                <Link
+                  href="/demo"
+                  className="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-surface-container-low text-primary-container border border-outline-variant hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg"
+                >
+                  <Sparkles className="w-4 h-4 shrink-0" aria-hidden={true} />
+                  <span>{tAuth("demoButton")}</span>
+                </Link>
+              </div>
+            )}
           </section>
         ) : (
           <section className="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
