@@ -1,0 +1,74 @@
+{
+  "app": {
+    "name": "Ultranote",
+    "tagline": "Sovereign Algerian school management platform",
+    "schoolYearLabel": "Academic Year"
+  },
+  "roles": {
+    "STUDENT": "Student Portal",
+    "PARENT": "Parent Portal",
+    "TEACHER": "Teacher Portal",
+    "ADMIN": "Administration",
+    "DIRECTION": "Direction",
+    "VIE_SCOLAIRE": "Student Affairs"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "grades": "Grades & Averages",
+    "timetable": "Timetable",
+    "homework": "Homework",
+    "absences": "Absences",
+    "attendance": "Attendance",
+    "mail": "Internal Mail",
+    "accounts": "Accounts",
+    "classes": "Classes & Subjects",
+    "terms": "Trimesters",
+    "records": "Student Records",
+    "moreModules": "More Modules",
+    "primaryMobileNav": "Primary mobile navigation",
+    "sidebarNav": "Portal navigation"
+  },
+  "trimesters": {
+    "selectorLabel": "Trimester selector",
+    "T1": "T1",
+    "T2": "T2",
+    "T3": "T3",
+    "OPEN": "Open",
+    "LOCKED": "Locked",
+    "CLOSED": "Closed"
+  },
+  "language": {
+    "switcherLabel": "Language switcher",
+    "fr": "FR",
+    "ar": "AR",
+    "en": "EN"
+  },
+  "common": {
+    "notifications": "Notifications",
+    "noNotifications": "No recent notifications",
+    "unreadMail": "Unread messages",
+    "childSelector": "Selected child",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "profileMenu": "User profile",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "loading": "Loading...",
+    "empty": "No data available",
+    "signOut": "Sign out",
+    "changePassword": "Change password"
+  },
+  "notifications": {
+    "termClosed": "Trimester {term} has been closed",
+    "termOpened": "Trimester {term} is now open",
+    "resultsPublished": "Trimester {term} results are now published",
+    "classTransferred": "Transferred to class {toClassName}",
+    "absenceJustified": "Your absence was justified by Student Affairs"
+  },
+  "placeholders": {
+    "welcomeTitle": "Welcome to Ultranote",
+    "welcomeDescription": "Core foundation initialized with trilingual FR / AR (RTL) / EN support and sovereign infrastructure.",
+    "portalReady": "Portal ready"
+  }
+}

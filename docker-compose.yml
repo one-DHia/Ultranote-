@@ -1,0 +1,80 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ultranote}:${POSTGRES_PASSWORD:-ultranote}@postgres:5432/${POSTGRES_DB:-ultranote}?schema=public
+      JWT_SECRET: ${JWT_SECRET:-replace-with-32-plus-char-random-local-secret}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+      NODE_ENV: production
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ultranote}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ultranote}
+      POSTGRES_DB: ${POSTGRES_DB:-ultranote}
+      TZ: Africa/Algiers
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ultranote} -d ${POSTGRES_DB:-ultranote}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  postgres-test:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_TEST_USER:-ultranote}
+      POSTGRES_PASSWORD: ${POSTGRES_TEST_PASSWORD:-ultranote}
+      POSTGRES_DB: ${POSTGRES_TEST_DB:-ultranote_test}
+      TZ: Africa/Algiers
+    volumes:
+      - postgres_test_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_TEST_USER:-ultranote} -d ${POSTGRES_TEST_DB:-ultranote_test}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: ${POSTGRES_USER:-ultranote}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-ultranote}
+      PGDATABASE: ${POSTGRES_DB:-ultranote}
+      BACKUP_DIR: /backups
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+      TZ: Africa/Algiers
+    volumes:
+      - ./backups:/backups
+      - ./scripts/backup-db.sh:/scripts/backup-db.sh:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        echo "0 2 * * * /scripts/backup-db.sh >> /var/log/backup.log 2>&1" | crontab -
+        exec crond -f -l 2
+
+volumes:
+  postgres_data:
+  postgres_test_data:

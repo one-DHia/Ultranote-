@@ -1,0 +1,74 @@
+{
+  "app": {
+    "name": "أولترانوت",
+    "tagline": "منصة مدرسية جزائرية سيادية",
+    "schoolYearLabel": "السنة الدراسية"
+  },
+  "roles": {
+    "STUDENT": "فضاء التلميذ",
+    "PARENT": "فضاء الأولياء",
+    "TEACHER": "فضاء الأستاذ",
+    "ADMIN": "الإدارة",
+    "DIRECTION": "المديرية",
+    "VIE_SCOLAIRE": "الحياة المدرسية"
+  },
+  "nav": {
+    "dashboard": "لوحة القيادة",
+    "grades": "النقاط والمعدلات",
+    "timetable": "التوقيت الأسبوعي",
+    "homework": "الواجبات",
+    "absences": "الغيابات",
+    "attendance": "المواظبة",
+    "mail": "البريد الداخلي",
+    "accounts": "الحسابات",
+    "classes": "الأقسام والمواد",
+    "terms": "الفصول الدراسية",
+    "records": "ملفات التلاميذ",
+    "moreModules": "وحدات أخرى",
+    "primaryMobileNav": "التنقل الرئيسي للهاتف",
+    "sidebarNav": "قائمة البوابة"
+  },
+  "trimesters": {
+    "selectorLabel": "اختيار الفصل الدراسي",
+    "T1": "ف1",
+    "T2": "ف2",
+    "T3": "ف3",
+    "OPEN": "مفتوح",
+    "LOCKED": "مقفل",
+    "CLOSED": "مغلق"
+  },
+  "language": {
+    "switcherLabel": "مبدل اللغة",
+    "fr": "FR",
+    "ar": "AR",
+    "en": "EN"
+  },
+  "common": {
+    "notifications": "الإشعارات",
+    "noNotifications": "لا توجد إشعارات حديثة",
+    "unreadMail": "رسائل غير مقروءة",
+    "childSelector": "التلميذ المختار",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "profileMenu": "الملف الشخصي",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "close": "إغلاق",
+    "loading": "جاري التحميل...",
+    "empty": "لا توجد بيانات متاحة",
+    "signOut": "تسجيل الخروج",
+    "changePassword": "تغيير كلمة المرور"
+  },
+  "notifications": {
+    "termClosed": "تم إغلاق الفصل {term}",
+    "termOpened": "تم فتح الفصل {term} الآن",
+    "resultsPublished": "نتائج الفصل {term} متاحة الآن",
+    "classTransferred": "تم النقل إلى القسم {toClassName}",
+    "absenceJustified": "تم تبرير غيابك من طرف الحياة المدرسية"
+  },
+  "placeholders": {
+    "welcomeTitle": "مرحباً بكم في أولترانوت",
+    "welcomeDescription": "القاعدة التقنية جاهزة بدعم ثلاثي اللغات فرنسي / عربي (RTL) / إنجليزي وبنية سيادية.",
+    "portalReady": "البوابة جاهزة"
+  }
+}
