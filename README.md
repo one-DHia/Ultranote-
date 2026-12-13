@@ -1,16 +1,15 @@
 # Ultranote
 
 **Plateforme moderne de gestion scolaire conçue pour les établissements en Algérie (CEM, lycées et écoles privées).**
+demo:https://ultranote-rust.vercel.app
+-
 
-- **Démo en ligne (accès 1 clic sans mot de passe) :** https://ultranote-rust.vercel.app/fr
-- **Version Arabe (RTL) :** https://ultranote-rust.vercel.app/ar
-- **Version Anglaise :** https://ultranote-rust.vercel.app/en
 
 ---
 
 ## Vue d'ensemble
 
-Ultranote réunit **élèves, parents, professeurs et administration** autour d'un outil unique, rapide sur téléphone comme sur ordinateur, **trilingue (FR / AR RTL / EN)** et **100 % auto-hébergeable en Algérie** (conformité loi 18-07).
+Ultranote réunit **élèves, parents, professeurs et administration** autour d'un outil unique, rapide sur téléphone comme sur ordinateur,
 
 ### 4 Portails dédiés (RBAC strict)
 - **Portail Élève (`/student`) :** consultation des notes sur 20, moyennes pondérées, emploi du temps (Dimanche–Jeudi), devoirs, historique d'absences et messagerie interne.
@@ -24,8 +23,6 @@ Ultranote réunit **élèves, parents, professeurs et administration** autour d'
 
 ## Règles métier & Souveraineté (Algérie)
 
-- **Souveraineté des données (Loi 18-07) :** aucune dépendance cloud propriétaire ; déployable en quelques minutes sur un VPS en Algérie via Docker Compose + PostgreSQL 16 + sauvegardes quotidiennes automatisées (`scripts/backup-db.sh`).
-- **Calendrier algérien :** semaine scolaire **Dimanche → Jeudi** et verrouillage séquentiel strict des trimestres (`T2` inaccessible tant que `T1` n'est pas clôturé ; `T3` inaccessible tant que `T2` n'est pas clôturé).
 - **Intégrité des notes :** seul le professeur affecté à une classe/matière peut créer ou modifier ses évaluations et notes. Les absences aux évaluations restent rattrapables tant que le trimestre est `OPEN` et comptent automatiquement `0/20` si non rattrapées à la clôture (`CLOSED`).
 - **Messagerie interne maîtrisée :** texte uniquement (`@ultranote.com`, aucun upload de fichier en V1), pas de chat élève ↔ élève, et ciblage restreint aux professeurs affectés et à la Vie Scolaire pour les élèves/parents.
 - **Trilingue & RTL strict :** `fr`, `ar` (`dir="rtl"`, police `Cairo`) et `en` (`Inter` + `JetBrains Mono` `tabular-nums`), utilisant exclusivement des propriétés CSS logiques Tailwind (`ms-`, `me-`, `ps-`, `pe-`, `border-e`, `start-`, `end-`).
@@ -41,29 +38,6 @@ Ultranote réunit **élèves, parents, professeurs et administration** autour d'
 - **Tests & Qualité :** Vitest (118 tests unitaires & d'intégration PostgreSQL), ESLint, TypeScript strict
 - **CI/CD & Conteneurisation :** GitHub Actions (`.github/workflows/ci.yml` + `docker-build.yml`), `Dockerfile` multi-stage, `docker-compose.yml`
 
----
-
-## Démarrage rapide (Local)
-
-```bash
-# 1. Installer les dépendances
-npm ci
-
-# 2. Configurer les variables d'environnement
-cp .env.example .env
-
-# 3. Démarrer PostgreSQL (dev + backup quotidien)
-docker compose up -d postgres
-
-# 4. Appliquer les migrations et charger les données de démo
-npx prisma migrate deploy
-npx --yes tsx prisma/seed.ts
-
-# 5. Lancer le serveur de développement
-npm run dev
-```
-
-Ouvrir http://localhost:3000 (ou http://localhost:3000/fr/demo pour accéder directement aux 5 rôles de démonstration en 1 clic).
 
 ### Comptes de démonstration (données fictives — `Lycée El Mokrani`)
 Mot de passe commun : `Ultranote2026!`
@@ -76,26 +50,10 @@ Mot de passe commun : `Ultranote2026!`
 | Élève (3AS-SE1) | `yasmine.mansouri.stu@ultranote.com` |
 | Parent (2 enfants liés) | `fatima.mansouri.par@ultranote.com` |
 
-> **Production réelle :** définir `NEXT_PUBLIC_DEMO_MODE=false` pour désactiver totalement le bouton et l'endpoint `/api/v1/auth/demo`.
-
----
 
 ## Tests & Vérifications
 
-```bash
-npm run lint
-npx tsc --noEmit
-npx prisma validate
-npx vitest run
-npm run build
-```
-
 ---
-
-## Documentation
-
-- Cahier des charges V1 : [`docs/superpowers/specs/2026-12-13-ultranote-design.md`](docs/superpowers/specs/2026-12-13-ultranote-design.md)
-- Plan d'implémentation (6 blocs) : [`docs/superpowers/plans/2026-12-13-ultranote-v1.md`](docs/superpowers/plans/2026-12-13-ultranote-v1.md)
 
 ## Contact
 
